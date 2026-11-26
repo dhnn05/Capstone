@@ -1,0 +1,791 @@
+[
+  {
+    "scenario": "Obrolan screenshot",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "ada kaos apa aja yang paling direkomendasikan",
+        "intent": "tanya_rekomendasi",
+        "reply_has": [
+          "Cotton Combed",
+          "Lanjut ke pesanan"
+        ],
+        "draft": {
+          "material_code": null
+        }
+      },
+      {
+        "text": "kaos paling laris apa ya kak?",
+        "intent": "tanya_terlaris",
+        "reply_has": [
+          "belum punya data penjualan"
+        ],
+        "reply_lacks": [
+          "Lanjut ke pesanan"
+        ]
+      },
+      {
+        "text": "selain kaos ada jual apa",
+        "intent": "tanya_produk",
+        "reply_has": [
+          "Jaket",
+          "Jersey"
+        ],
+        "reply_lacks": [
+          "Kaos"
+        ]
+      },
+      {
+        "text": "1 kaos s",
+        "reply_has": [
+          "1 pcs ukuran S"
+        ],
+        "draft": {
+          "quantity": 1,
+          "sizes": {
+            "S": 1
+          },
+          "material_code": null
+        }
+      },
+      {
+        "text": "ukuran s",
+        "draft": {
+          "quantity": 1,
+          "sizes": {
+            "S": 1
+          }
+        }
+      },
+      {
+        "text": "pakai combed aja",
+        "draft": {
+          "material_code": "COTTON_COMBED"
+        }
+      },
+      {
+        "text": "20 Desember 2099",
+        "draft": {
+          "deadline": "20991220"
+        }
+      },
+      {
+        "text": "Panitia Demo",
+        "draft": {
+          "customer_name": "Panitia Demo"
+        },
+        "state": "menunggu_persetujuan"
+      },
+      {
+        "text": "setuju",
+        "state": "selesai",
+        "saved": 1
+      }
+    ]
+  },
+  {
+    "scenario": "Harga jumlah hipotetis dan koma",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "kalau 24 pcs, harganya berapa?",
+        "intent": "tanya_harga",
+        "reply_has": [
+          "ditentukan admin"
+        ],
+        "draft": {
+          "quantity": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Tanya harga tanpa tanda tanya",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "mau tanya harga buat 8 kaos",
+        "intent": "tanya_harga",
+        "draft": {
+          "quantity": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Harga untuk kuantitas berbeda",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "catat 12 pcs",
+        "draft": {
+          "quantity": 12
+        }
+      },
+      {
+        "text": "kalau 24 pcs harganya berapa",
+        "intent": "tanya_harga",
+        "draft": {
+          "quantity": 12
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Tanya bahan yang disebut",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "cotton bamboo cocok buat acara outdoor nggak?",
+        "intent": "tanya_rekomendasi",
+        "draft": {
+          "material_code": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Eksplor produk lain dan kembali ke draf",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "kalau jersey bahannya apa aja?",
+        "intent": "tanya_bahan",
+        "reply_has": [
+          "Dryfit"
+        ],
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "ukuran M lebarnya berapa?",
+        "intent": "tanya_ukuran",
+        "reply_has": [
+          "Jersey ukuran M",
+          "50 cm"
+        ],
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "lanjut",
+        "reply_has": [
+          "Bahan Kaos"
+        ],
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "bahannya ada apa aja?",
+        "reply_has": [
+          "Cotton Bamboo"
+        ],
+        "reply_lacks": [
+          "Dryfit"
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "Konteks ukuran kaos",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "ukuran S lebarnya berapa?",
+        "intent": "tanya_ukuran",
+        "reply_has": [
+          "48 cm",
+          "68 cm"
+        ],
+        "draft": {
+          "sizes": null
+        }
+      },
+      {
+        "text": "kalau M?",
+        "intent": "tanya_ukuran",
+        "reply_has": [
+          "50 cm",
+          "70 cm"
+        ],
+        "draft": {
+          "sizes": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Konteks konsultasi sebelum memesan",
+    "steps": [
+      {
+        "text": "ukuran jersey berapa?",
+        "intent": "tanya_ukuran",
+        "reply_has": [
+          "Ukuran Jersey"
+        ]
+      },
+      {
+        "text": "kalau XS?",
+        "intent": "tanya_ukuran",
+        "reply_has": [
+          "Jersey ukuran XS",
+          "46 cm"
+        ]
+      },
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Pesan mulai dan tanya DP sekaligus",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak, DP berapa?",
+        "intent": "buat_pesanan",
+        "reply_has": [
+          "60%",
+          "Bahan Kaos"
+        ],
+        "draft": {
+          "product_code": "KAOS"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Catat bahan dan jumlah sambil tanya DP",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "catat combed 20 pcs ya DP berapa?",
+        "reply_has": [
+          "60%",
+          "pembagian"
+        ],
+        "draft": {
+          "material_code": "COTTON_COMBED",
+          "quantity": 20
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "FAQ dulu lalu instruksi",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "DP berapa? Tolong catat 8 kaos ukuran M.",
+        "reply_has": [
+          "60%"
+        ],
+        "draft": {
+          "sizes": {
+            "M": 8
+          }
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Dua FAQ dalam satu pesan",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "DP berapa, ukuran M lebarnya berapa?",
+        "reply_has": [
+          "60%",
+          "50 cm"
+        ],
+        "draft": {
+          "sizes": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Tanya saat bot sedang meminta nama",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "pakai combed aja",
+        "draft": {
+          "material_code": "COTTON_COMBED"
+        }
+      },
+      {
+        "text": "10 kaos ukuran S"
+      },
+      {
+        "text": "10 Januari 2099"
+      },
+      {
+        "text": "berapa lama pengerjaannya kak?",
+        "intent": "tanya_pengerjaan",
+        "reply_has": [
+          "Admin perlu mengonfirmasi"
+        ],
+        "draft": {
+          "customer_name": null
+        }
+      },
+      {
+        "text": "Tim Jersey Kampus",
+        "state": "menunggu_persetujuan",
+        "draft": {
+          "customer_name": "Tim Jersey Kampus",
+          "product_code": "KAOS"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Tanya desain saat menunggu persetujuan",
+    "steps": [
+      {
+        "text": "Nama: Tim Demo\nProduk: Kaos\nBahan: Combed\nUkuran: S 4\nTenggat: 20 Desember 2099",
+        "state": "menunggu_persetujuan"
+      },
+      {
+        "text": "format file logo apa?",
+        "intent": "tanya_desain",
+        "reply_has": [
+          "order report"
+        ],
+        "state": "menunggu_persetujuan",
+        "saved": 0
+      },
+      {
+        "text": "setuju kak",
+        "state": "selesai",
+        "saved": 1
+      }
+    ]
+  },
+  {
+    "scenario": "Jawaban bersyarat tidak mengirim draf",
+    "steps": [
+      {
+        "text": "Nama: Tim Demo\nProduk: Kaos\nBahan: Combed\nUkuran: S 4\nTenggat: 20 Desember 2099",
+        "state": "menunggu_persetujuan"
+      },
+      {
+        "text": "setuju kalau harga 24 pcs cocok?",
+        "intent": "tanya_harga",
+        "draft": {
+          "quantity": 4
+        },
+        "saved": 0
+      },
+      {
+        "text": "setuju",
+        "state": "selesai",
+        "saved": 1
+      }
+    ]
+  },
+  {
+    "scenario": "Ukuran tunggal butuh konfirmasi untuk banyak pcs",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "pakai combed aja",
+        "draft": {
+          "material_code": "COTTON_COMBED"
+        }
+      },
+      {
+        "text": "50 pcs"
+      },
+      {
+        "text": "ukuran L",
+        "reply_has": [
+          "Semua 50"
+        ],
+        "draft": {
+          "quantity": 50,
+          "sizes": null
+        }
+      },
+      {
+        "text": "ongkir berapa?",
+        "intent": "tanya_pengiriman",
+        "draft": {
+          "sizes": null
+        }
+      },
+      {
+        "text": "iya kak",
+        "draft": {
+          "sizes": {
+            "L": 50
+          }
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Pelanggan menolak ukuran tunggal",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "pakai combed aja",
+        "draft": {
+          "material_code": "COTTON_COMBED"
+        }
+      },
+      {
+        "text": "18 pcs"
+      },
+      {
+        "text": "ukuran M",
+        "reply_has": [
+          "Semua 18"
+        ]
+      },
+      {
+        "text": "tidak",
+        "reply_has": [
+          "pembagian ukuran"
+        ],
+        "draft": {
+          "sizes": null
+        }
+      },
+      {
+        "text": "M 10, L 8",
+        "draft": {
+          "sizes": {
+            "M": 10,
+            "L": 8
+          }
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Semua ukuran dinyatakan jelas",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "pakai combed aja",
+        "draft": {
+          "material_code": "COTTON_COMBED"
+        }
+      },
+      {
+        "text": "12 pcs"
+      },
+      {
+        "text": "semuanya M",
+        "draft": {
+          "sizes": {
+            "M": 12
+          }
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Ganti jenis produk secara eksplisit",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "pakai combed aja",
+        "draft": {
+          "material_code": "COTTON_COMBED"
+        }
+      },
+      {
+        "text": "jersey",
+        "reply_has": [
+          "ingin bertanya"
+        ],
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "ganti ke jersey",
+        "reply_has": [
+          "Bahan Jersey"
+        ],
+        "draft": {
+          "product_code": "JERSEY",
+          "material_code": null
+        }
+      },
+      {
+        "text": "UV Milano",
+        "draft": {
+          "material_code": "UV_MILANO"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Gerbang tanya pesanan satuan",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "minimal pemesanan kaos berapa pcs?",
+        "intent": "tanya_minimum",
+        "reply_has": [
+          "minimal jumlah"
+        ],
+        "draft": {
+          "quantity": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "ID Card dimensi desimal",
+    "steps": [
+      {
+        "text": "pesan id card 30 lembar",
+        "draft": {
+          "quantity": 30
+        }
+      },
+      {
+        "text": "ukuran 8,6 x 5,4",
+        "draft": {
+          "custom_spec": {
+            "width_cm": 8.6,
+            "height_cm": 5.4
+          }
+        }
+      },
+      {
+        "text": "desain harus di-ACC?",
+        "intent": "tanya_desain",
+        "reply_has": [
+          "ACC"
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "Koreksi total tidak menimpa ukuran",
+    "steps": [
+      {
+        "text": "Nama: Tim Demo\nProduk: Kaos\nBahan: Combed\nUkuran: S 4\nTenggat: 20 Desember 2099",
+        "state": "menunggu_persetujuan"
+      },
+      {
+        "text": "ubah jumlah jadi 9",
+        "reply_has": [
+          "tidak sama"
+        ],
+        "draft": {
+          "quantity": 9,
+          "sizes": {
+            "S": 4
+          }
+        }
+      },
+      {
+        "text": "S 4, M 5",
+        "draft": {
+          "quantity": 9,
+          "sizes": {
+            "S": 4,
+            "M": 5
+          }
+        },
+        "state": "menunggu_persetujuan"
+      },
+      {
+        "text": "Catatan: acara juga butuh 20 jersey untuk tim lain",
+        "draft": {
+          "product_code": "KAOS",
+          "quantity": 9,
+          "sizes": {
+            "S": 4,
+            "M": 5
+          },
+          "notes": "acara juga butuh 20 jersey untuk tim lain"
+        },
+        "state": "menunggu_persetujuan"
+      }
+    ]
+  },
+  {
+    "scenario": "Bahan belum dipilih bisa diteruskan ke admin",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "belum tahu",
+        "reply_has": [
+          "jumlah per ukuran"
+        ],
+        "draft": {
+          "material_code": "TBD"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Batal dari sesi konsultasi",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "bahannya apa?"
+      },
+      {
+        "text": "batal kak",
+        "intent": "batal",
+        "saved": 0
+      }
+    ]
+  },
+  {
+    "scenario": "Tanggal dalam pertanyaan tidak dipakai sebagai tenggat",
+    "steps": [
+      {
+        "text": "mau pesan kaos kak",
+        "draft": {
+          "product_code": "KAOS"
+        }
+      },
+      {
+        "text": "pakai combed aja",
+        "draft": {
+          "material_code": "COTTON_COMBED"
+        }
+      },
+      {
+        "text": "M 8"
+      },
+      {
+        "text": "bisa selesai sebelum 30 Januari 2099",
+        "intent": "tanya_pengerjaan",
+        "draft": {
+          "deadline": null
+        }
+      },
+      {
+        "text": "tenggat: 30 Januari 2099",
+        "draft": {
+          "deadline": "20990130"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "Pengiriman dan rancangan harga di luar draf",
+    "steps": [
+      {
+        "text": "minta cek tarif kurir ke sidoarjo",
+        "intent": "tanya_pengiriman",
+        "reply_has": [
+          "ongkir"
+        ]
+      },
+      {
+        "text": "jaket fleece 18 potong kira kira habis brp rupiah",
+        "intent": "tanya_harga",
+        "reply_has": [
+          "ditentukan admin"
+        ]
+      }
+    ]
+  }
+]

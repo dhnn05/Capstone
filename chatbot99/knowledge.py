@@ -14,6 +14,8 @@ PRODUCTS: List[dict] = _DATA["products"]
 SIZE_CHARTS: Dict[str, dict] = _DATA["size_charts"]
 SIZE_ALIASES: Dict[str, str] = _DATA["size_aliases"]
 ID_CARD_DEFAULT = _DATA["id_card_default"]
+STORE = _DATA["store"]
+DEPOSIT_PERCENT = STORE["minimum_deposit_percent"]
 GENERIC_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "XXXXL"]
 _BY_CODE = {p["code"]: p for p in PRODUCTS}
 
@@ -96,12 +98,15 @@ def sizes_text(sizes: Optional[Dict[str, int]]) -> str:
 
 
 # ---------- Jawaban FAQ ----------
-FAQ_INTENTS = {"tanya_bahan", "tanya_ukuran", "tanya_cara_order", "tanya_dp", "tanya_harga", "tanya_rekomendasi", "tanya_produk"}
+FAQ_INTENTS = {
+    "tanya_bahan", "tanya_ukuran", "tanya_cara_order", "tanya_dp", "tanya_harga", "tanya_rekomendasi",
+    "tanya_produk", "tanya_terlaris", "tanya_minimum", "tanya_pengerjaan", "tanya_desain", "tanya_pengiriman",
+}
 
 CARA_ORDER = (
     "Alur order:\n"
     "1. Konsultasi produk dengan admin (kain, jumlah, desain, pembayaran, waktu pengerjaan).\n"
-    "2. Bayar uang muka (DP) minimal 60%. Harga ditetapkan setelah konsultasi.\n"
+    f"2. Bayar uang muka (DP) minimal {DEPOSIT_PERCENT}%. Harga ditetapkan setelah konsultasi.\n"
     "3. Admin membuat nota dan order report (gambar, data ukuran, dan kain yang dipakai).\n"
     "4. Kamu memeriksa dan menyetujui (ACC) desain.\n"
     "5. Produksi dimulai setelah desain di-ACC.\n"
@@ -110,16 +115,12 @@ CARA_ORDER = (
 )
 
 DP = (
-    "Uang muka (DP) minimal 60%, dibayar setelah konsultasi dan harga ditetapkan admin. "
+    f"Uang muka (DP) minimal {DEPOSIT_PERCENT}%, dibayar setelah konsultasi dan harga ditetapkan admin. "
     "Produksi dimulai setelah desain di-ACC. Pelunasan dilakukan setelah barang jadi, "
     "dan barang diambil atau dikirim setelah lunas."
 )
 
-HARGA = (
-    "Harga belum bisa saya pastikan di sini, karena ditetapkan admin setelah konsultasi "
-    "(bahan, jumlah, dan desain ikut menentukan). Harga dan waktu pengerjaan juga masih bisa dinegosiasikan. "
-    "Saya bisa mencatat pesananmu dulu sebagai draf, lalu admin menghubungi dengan penawaran. Mau mulai? Ketik \"pesan\"."
-)
+HARGA = STORE["price_note"]
 
 SAPAAN = (
     "Halo! Saya asisten pemesanan Konveksi 99. Saya bisa membantu:\n"
@@ -131,8 +132,13 @@ SAPAAN = (
 TIDAK_PAHAM = "Maaf, saya kurang paham. Coba tanyakan soal bahan, ukuran, cara order, DP, atau ketik \"pesan\" untuk membuat pesanan."
 
 
-def answer_bahan(text: str) -> str:
-    p, _ = find_product(text)
+def referenced_product(text: str, product_code: Optional[str] = None) -> Optional[dict]:
+    explicit, _ = find_product(text)
+    return explicit or get_product(product_code)
+
+
+def answer_bahan(text: str, product_code: Optional[str] = None) -> str:
+    p = referenced_product(text, product_code)
     if p:
         if not p["materials"]:
             return "%s tidak memakai pilihan bahan khusus." % p["name"]
@@ -144,8 +150,8 @@ def answer_bahan(text: str) -> str:
     return "\n".join(lines)
 
 
-def answer_ukuran(text: str) -> str:
-    p, _ = find_product(text)
+def answer_ukuran(text: str, product_code: Optional[str] = None) -> str:
+    p = referenced_product(text, product_code)
     if p is None:
         return ("Ukuran tersedia untuk kaos, jersey, dan kemeja/PDH. Sebutkan produknya, misalnya "
                 "\"ukuran kaos\", dan saya tampilkan tabelnya. ID card dan lanyard memakai ukuran khusus.")
@@ -159,26 +165,56 @@ def answer_ukuran(text: str) -> str:
         return "Lanyard: total panjang desain 95 x 2,4 cm, area tampak depan 85 x 2,4 cm, lipatan kanan dan kiri masing-masing 5 cm."
     chart = SIZE_CHARTS.get(p["size_chart"]) if p["size_chart"] else None
     if chart:
+        token = r"(xxxxl|xxxl|xxl|xl|4xl|3xl|2xl|xs|s|m|l)"
+        size = re.search(rf"\b(?:ukuran\w*|size\w*|kalau|kalo)\s+{token}\b", text, re.I)
+        if not size:
+            size = re.search(rf"\b{token}\b\s+(?:lebar\w*|panjang\w*|berapa)\b", text, re.I)
+        selected = normalize_size(size[1]) if size else None
+        note = "" if p["sizes_confirmed"] else " Tabel ini sementara dan perlu dikonfirmasi admin."
+        if selected and selected in chart["baris"]:
+            width, length = chart["baris"][selected]
+            return f"{p['name']} ukuran {selected}, lebar {width} cm dan panjang {length} cm. Toleransi sekitar 1–2 cm." + note
+        if selected:
+            return f"Ukuran {selected} belum tercantum di tabel {p['name']}. Pilihan di tabel: {', '.join(chart['baris'])}." + note
         rows = ["%s: lebar %d cm, panjang %d cm" % (s, v[0], v[1]) for s, v in chart["baris"].items()]
-        note = "" if p["sizes_confirmed"] else "\n(Tabel ini sementara, belum dikonfirmasi untuk produk ini.)"
         return "Ukuran %s:\n%s\nToleransi ukuran sekitar 1-2 cm.%s" % (p["name"], "\n".join(rows), note)
     return "Ukuran %s yang tersedia: %s. (Tabel ukuran lengkap belum ada, admin akan mengonfirmasi.)" % (p["name"], ", ".join(p["allowed_sizes"]))
 
 
-def answer_produk() -> str:
-    return ("Produk yang bisa dipesan: %s. Sebutkan nama produknya untuk melihat bahan dan ukuran, "
-            "atau ketik \"pesan\" untuk membuat pesanan." % ", ".join(p["name"] for p in PRODUCTS))
+def answer_produk(text: str) -> str:
+    excluded = set()
+    if re.search(r"\bselain\b", text, re.I):
+        first, others = find_product(text)
+        if first:
+            excluded = {first["name"], *others}
+    names = [p["name"] for p in PRODUCTS if p["name"] not in excluded]
+    if not names:
+        return "Produk yang kamu sebutkan sudah mencakup katalog kami."
+    return "Produk lain di katalog: " + ", ".join(names) + "." if excluded else "Produk yang bisa dipesan: " + ", ".join(names) + "."
 
 
-def answer_rekomendasi(text: str) -> str:
-    p, _ = find_product(text)
-    out = ("Saya belum punya data produk terlaris atau penilaian pelanggan, jadi tidak bisa menyebut mana yang "
-           "paling laris atau terbaik. ")
-    if p and p["materials"]:
-        out += "Pilihan bahan %s: %s. " % (p["name"], ", ".join(m["name"] for m in p["materials"]))
-    out += ("Admin bisa memberi rekomendasi sesuai kebutuhan, jumlah, dan anggaranmu saat konsultasi. "
-            "Saat membuat pesanan, ketik \"belum tahu\" pada pilihan bahan dan admin akan membantu memilih.")
-    return out
+def answer_rekomendasi(text: str, product_code: Optional[str] = None) -> str:
+    p = referenced_product(text, product_code)
+    if not p:
+        return "Produk apa yang ingin kamu pilih, dan akan dipakai untuk kegiatan apa?"
+    material = find_material(text, p)
+    if material and material.get("detail"):
+        return f"{material['name']} untuk {p['name']}: {material['detail']}"
+    details = [f"{m['name']}: {m['detail']}" for m in p["materials"] if m.get("detail")]
+    if details and not material:
+        return f"Pertimbangan bahan {p['name']}: " + " | ".join(details)
+    choices = f"Pilihan bahan {p['name']}: {', '.join(m['name'] for m in p['materials'])}. " if p["materials"] else ""
+    return (choices + "Katalog belum memuat panduan pemilihan bahannya. Admin bisa membantu memilih "
+            "berdasarkan pemakaian dan anggaran. Kalau ingin lanjut membuat draf sambil dibantu memilih, ketik ‘belum tahu’. ").strip()
+
+
+def answer_terlaris(text: str, product_code: Optional[str] = None) -> str:
+    p = referenced_product(text, product_code)
+    sales = STORE.get("sales_summary", {}).get(p["code"] if p else "all", {})
+    if sales.get("name") and sales.get("period"):
+        return f"Yang paling banyak dipesan pada periode {sales['period']} adalah {sales['name']}."
+    choices = f" Pilihan bahan {p['name']}: {', '.join(m['name'] for m in p['materials'])}." if p and p["materials"] else ""
+    return "Saya belum punya data penjualan untuk menyebut pilihan terlaris." + choices
 
 
 def lainnya_reply(text: str) -> str:
@@ -187,11 +223,11 @@ def lainnya_reply(text: str) -> str:
     return SAPAAN
 
 
-def faq_answer(intent: str, text: str) -> str:
+def faq_answer(intent: str, text: str, product_code: Optional[str] = None) -> str:
     if intent == "tanya_bahan":
-        return answer_bahan(text)
+        return answer_bahan(text, product_code)
     if intent == "tanya_ukuran":
-        return answer_ukuran(text)
+        return answer_ukuran(text, product_code)
     if intent == "tanya_cara_order":
         return CARA_ORDER
     if intent == "tanya_dp":
@@ -199,7 +235,22 @@ def faq_answer(intent: str, text: str) -> str:
     if intent == "tanya_harga":
         return HARGA
     if intent == "tanya_produk":
-        return answer_produk()
+        return answer_produk(text)
     if intent == "tanya_rekomendasi":
-        return answer_rekomendasi(text)
+        return answer_rekomendasi(text, product_code)
+    if intent == "tanya_terlaris":
+        return answer_terlaris(text, product_code)
+    if intent in ("tanya_minimum", "tanya_pengerjaan"):
+        p = referenced_product(text, product_code)
+        key = "minimum_order_note" if intent == "tanya_minimum" else "lead_time_note"
+        note = (p and p.get(key)) or STORE.get(key)
+        if note:
+            return note
+        subject = "minimal jumlah pesanan" if intent == "tanya_minimum" else "perkiraan waktu pengerjaan"
+        product = f" untuk {p['name']}" if p else ""
+        return f"Admin perlu mengonfirmasi {subject}{product}. Sebutkan produk, jumlah, dan kapan dibutuhkan saat konsultasi."
+    if intent == "tanya_desain":
+        return STORE["design_note"] + " Untuk format file atau biaya tambahan, admin akan mengonfirmasi."
+    if intent == "tanya_pengiriman":
+        return STORE["shipping_note"] + " Admin bisa mengonfirmasi opsi pengiriman dan ongkir berdasarkan tujuan."
     return SAPAAN

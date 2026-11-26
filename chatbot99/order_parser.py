@@ -17,11 +17,13 @@ MONTHS = {
 KEYS = "nama|produk|bahan|jumlah|ukuran|tenggat|deadline|catatan"
 SIZE_TOKEN = "xxxxl|xxxl|xxl|xl|4xl|3xl|2xl|xs|s|m|l"
 MONTH_ALT = "|".join(sorted(MONTHS, key=len, reverse=True))
+FIELD_END = rf"(?=\s+\b(?:{KEYS})\s*[:=]|[\n;]|$)"
+ALL_FIELDS = re.compile(rf"\b(?:{KEYS})\s*[:=]\s*(.+?){FIELD_END}", re.I)
 
 
 def field(text: str, *names: str) -> Optional[str]:
     """Ambil isi dari baris berformat 'Nama: Budi' (berhenti di baris baru atau kunci berikutnya)."""
-    pat = r"\b(?:%s)\s*[:=]\s*(.+?)(?=\s+\b(?:%s)\s*[:=]|[\n;]|$)" % ("|".join(names), KEYS)
+    pat = rf"\b(?:{'|'.join(names)})\s*[:=]\s*(.+?){FIELD_END}"
     m = re.search(pat, text, re.I)
     return m.group(1).strip() if m else None
 
@@ -92,7 +94,7 @@ def parse_single_size(text: str, asking: Optional[str] = None) -> Optional[str]:
     low = text.lower().strip()
     if "?" in low or "berapa" in low:
         return None
-    m = re.search(r"\b(?:ukuran|size)\s+(%s)\b" % SIZE_TOKEN, low)
+    m = re.search(r"\b(?:ukuran|size|semua(?:nya)?|seluruhnya)\b\s*[:=]?\s*(%s)\b" % SIZE_TOKEN, low)
     if not m:
         m = re.search(r"(?:%s)\s+(?:(?:ukuran|size)\s+)?(%s)\b" % (kb.all_alias_pattern(), SIZE_TOKEN), low)
     if not m and asking == "sizes":
@@ -106,6 +108,9 @@ def parse_quantity(text: str) -> Optional[int]:
         m = re.search(r"\d[\d.]*", val)
         if m:
             return int(m.group(0).replace(".", ""))
+    m = re.search(r"\b(?:jumlah(?:nya)?|total(?:nya)?)\s+(?:(?:jadi|menjadi|ke)\s+)?(\d[\d.]*)\b", text, re.I)
+    if m:
+        return int(m.group(1).replace(".", ""))
     m = re.search(r"\b(\d[\d.]*)\s*(?:pcs|pc|buah|biji|potong|lembar|helai|stel|set|pasang|unit)\b", text, re.I)
     if m:
         return int(m.group(1).replace(".", ""))
@@ -137,16 +142,30 @@ def parse_name(text: str) -> Optional[str]:
     return m.group(1).strip() if m else None
 
 
+def is_name_reply(text: str) -> bool:
+    name = text.strip()
+    if not 1 < len(name) <= 60 or len(name.split()) > 8:
+        return False
+    if re.match(r"^(?:belum|nanti|tunggu|sebentar|saya|kami|tolong|mungkin|kayaknya|bentar)\b", name, re.I):
+        return False
+    return bool(re.fullmatch(r"[^\W\d_][\w .’'&()\-]*", name))
+
+
 def parse_message(text: str, current_product: Optional[str] = None, asking: Optional[str] = None,
                   today: Optional[date] = None) -> Tuple[dict, List[str]]:
+    if asking == "customer_name" and is_name_reply(text) and re.match(
+        r"^(?:panitia|tim|himpunan|bem|hma|hima|pt|cv)\b", text.strip(), re.I
+    ):
+        return {"customer_name": text.strip()}, []
     found: dict = {}
     warnings: List[str] = []
+    free_text = ALL_FIELDS.sub(" ", text)
 
     # produk
-    prod_text = field(text, "produk") or text
+    prod_text = field(text, "produk") or free_text
     product, others = kb.find_product(prod_text)
-    if product is None and prod_text != text:
-        product, others = kb.find_product(text)
+    if product is None and prod_text != free_text:
+        product, others = kb.find_product(free_text)
     if product:
         found["product_code"] = product["code"]
         if others:
@@ -155,35 +174,38 @@ def parse_message(text: str, current_product: Optional[str] = None, asking: Opti
 
     # bahan
     if active and active["materials"]:
-        mat = kb.find_material(field(text, "bahan") or text, active)
+        mat = kb.find_material(field(text, "bahan") or free_text, active)
         if mat:
             found["material_code"] = mat["code"]
         elif asking == "material_code" and tidak_tahu(text):
             found["material_code"] = "TBD"
 
     # jumlah, ukuran, ukuran custom
-    q = parse_quantity(text)
+    qty_field = field(text, "jumlah")
+    q = parse_quantity(f"Jumlah: {qty_field}" if qty_field else free_text)
     if q is None and asking == "quantity" and re.fullmatch(r"\s*\d[\d.]*\s*(pcs|pc|buah)?\s*", text.lower()):
         q = int(re.search(r"\d[\d.]*", text).group(0).replace(".", ""))
     if q is not None and q > 0:
         found["quantity"] = q
     if active is None or active["size_mode"] == "chart":
-        sizes = parse_sizes(text)
+        size_field = field(text, "ukuran")
+        size_text = f"Ukuran: {size_field}" if size_field else free_text
+        sizes = parse_sizes(size_text)
         if sizes:
             found["sizes"] = sizes
         else:
-            one = parse_single_size(text, asking)
+            one = parse_single_size(size_text, asking)
             if one:
                 found["single_size"] = one
     if active and active["size_mode"] == "custom":
-        spec = parse_custom_spec(text)
+        spec = parse_custom_spec(field(text, "ukuran") or free_text)
         if spec:
             found["custom_spec"] = spec
             if not (3 <= spec["width_cm"] <= 30 and 3 <= spec["height_cm"] <= 30):
                 warnings.append("Ukuran tidak biasa, admin akan memeriksa kembali.")
 
     # tenggat
-    dl, warn = parse_date(text, today)
+    dl, warn = parse_date(field(text, "tenggat", "deadline") or free_text, today)
     if dl:
         found["deadline"] = dl
     if warn:
@@ -196,6 +218,6 @@ def parse_message(text: str, current_product: Optional[str] = None, asking: Opti
     name = parse_name(text)
     if name:
         found["customer_name"] = name
-    elif asking == "customer_name" and not found and 1 < len(text.strip()) <= 60:
+    elif asking == "customer_name" and not found and is_name_reply(text):
         found["customer_name"] = text.strip()
     return found, warnings

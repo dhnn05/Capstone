@@ -1,5 +1,14 @@
 {
   "_catatan": "Data diambil dari company profile dan size chart UMKM. Produk dengan sizes_confirmed=false belum punya size chart dari UMKM, jadi ukurannya sementara.",
+  "store": {
+    "minimum_deposit_percent": 60,
+    "price_note": "Harga ditentukan admin setelah konsultasi. Bahan, jumlah, dan desain ikut menentukan penawaran.",
+    "design_note": "Admin menyiapkan nota dan order report yang memuat gambar, data ukuran, dan kain. Produksi dimulai setelah pelanggan menyetujui desain (ACC).",
+    "shipping_note": "Pesanan bisa diambil atau dikirim setelah pelunasan.",
+    "lead_time_note": null,
+    "minimum_order_note": null,
+    "sales_summary": {}
+  },
   "products": [
     {"code": "KAOS", "name": "Kaos", "aliases": ["kaos", "t-shirt", "tshirt", "t shirt", "oblong"],
      "size_mode": "chart", "size_chart": "KAOS", "allowed_sizes": ["S","M","L","XL","XXL","XXXL"], "sizes_confirmed": true,

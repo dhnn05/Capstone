@@ -125,7 +125,7 @@ def test_pertanyaan_rekomendasi_tidak_mengisi_bahan():
 def test_paling_laris_dijawab_jujur():
     kirim("n", "mau pesan kaos kak")
     r = kirim("n", "kaos paling laris apa ya kak?")
-    assert r["intent"] == "tanya_rekomendasi"
+    assert r["intent"] == "tanya_terlaris"
     assert "belum punya data" in r["reply"]
     assert r["missing_fields"][0] == "material_code"
 
@@ -152,6 +152,9 @@ def test_ukuran_dipilih_setelah_jumlah_diketahui():
     r = kirim("q", "100 pcs")
     assert r["missing_fields"][0] == "sizes"
     r = kirim("q", "ukuran xl")
+    assert "Semua 100 pcs ukuran XL?" in r["reply"]
+    assert r["draft"]["items"][0]["sizes"] is None
+    r = kirim("q", "ya")
     assert r["draft"]["items"][0]["sizes"] == {"XL": 100}
 
 

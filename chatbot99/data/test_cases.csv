@@ -1,0 +1,65 @@
+text,intent
+kak mau pesen kaos buat angkatan,buat_pesanan
+boleh bikin 30 jaket ga,buat_pesanan
+saya mau order pdh buat organisasi,buat_pesanan
+mau pesan jersey futsal kak,buat_pesanan
+pengen bikin seragam kantor,buat_pesanan
+kainnya ada apa aja ya,tanya_bahan
+bahan buat kaos apa yg tersedia,tanya_bahan
+jaket bahannya apa kak,tanya_bahan
+size nya ada apa aja,tanya_ukuran
+ukuran xxl kaos berapa cm,tanya_ukuran
+ada size besar ga kak,tanya_ukuran
+lebar id card berapa,tanya_ukuran
+gimana cara pesennya,tanya_cara_order
+alur pesan dari awal gimana,tanya_cara_order
+prosesnya gimana kalo mau order,tanya_cara_order
+dp nya brp persen,tanya_dp
+bayar muka berapa ya,tanya_dp
+pelunasannya kapan kak,tanya_dp
+harga kaos satuan berapa,tanya_harga
+kisaran harga pdh berapa,tanya_harga
+biayanya berapa kalau 100 pcs,tanya_harga
+halo kak selamat sore,lainnya
+makasih banyak ya,lainnya
+oke siap kak,lainnya
+kamu bot ya,lainnya
+bahan apa yang direkomendasikan buat kaos,tanya_rekomendasi
+kaos mana yang paling laku,tanya_terlaris
+bagusan bahan apa kak,tanya_rekomendasi
+selain kaos jual apa lagi,tanya_produk
+produk yang dijual apa aja kak,tanya_produk
+bisa dibikin apa aja di sini,tanya_produk
+kak saya pesan seragam buat expo 12 potong,buat_pesanan
+aku jadi ambil dua jersey buat tim ya,buat_pesanan
+wearpack itu tersedia jenis kain apa,tanya_bahan
+kain buat jaketnya ada varian apa aja,tanya_bahan
+lebarnya size xxl berapa centimeter,tanya_ukuran
+boleh minta tabel besaran ukuran rompi,tanya_ukuran
+jaket fleece 18 potong kira kira habis brp rupiah,tanya_harga
+minta pembiayaan untuk 75 seragam,tanya_harga
+tahap bayar sisa uangnya kapan dilakukan,tanya_dp
+dp yg dibayar di awal besarnya brp,tanya_dp
+kalau mau mulai bikin pesanan perlu ngapain,tanya_cara_order
+urutan order sampai produksi gimana sih,tanya_cara_order
+barang apa yang tersedia di konveksi ini,tanya_produk
+ada merchandise apa selain pakaian,tanya_produk
+mohon kasih saran bahan untuk dipakai lomba lari,tanya_rekomendasi
+kaos buat acara siang hari enaknya kain apa,tanya_rekomendasi
+dari penjualannya bahan kaos mana yang paling sering dipilih,tanya_terlaris
+item nomor satu berdasarkan jumlah penjualan apa,tanya_terlaris
+yang paling populer di katalog berdasarkan transaksi apa,tanya_terlaris
+apakah boleh order cuma satu helai,tanya_minimum
+minimal buat pesen pdh mesti berapa pcs,tanya_minimum
+ada batas jumlah terendah buat id card,tanya_minimum
+produksi mulai hari ini selesai dalam berapa hari,tanya_pengerjaan
+berapa hari estimasi jadi untuk pesanan almamater,tanya_pengerjaan
+bisa selesai sebelum tanggal acara tidak,tanya_pengerjaan
+tim kalian yang buat gambar sebelum saya acc ya,tanya_desain
+kalo logo sudah ada perlu kirim versi file apa,tanya_desain
+boleh pakai desain dari saya sendiri,tanya_desain
+barang jadi bisa diantar keluar provinsi,tanya_pengiriman
+pengambilannya harus ke workshop atau bisa dikirim,tanya_pengiriman
+minta cek tarif kurir ke sidoarjo,tanya_pengiriman
+makasih ya saya pertimbangkan terlebih dahulu,lainnya
+aku baru mau lihat lihat belum jadi order,lainnya

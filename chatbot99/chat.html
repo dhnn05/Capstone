@@ -144,7 +144,7 @@
   }
 
   const START_CHOICES = [["Pesan sekarang", "pesan", true], ["Bahan kaos", "bahan kaos apa saja"],
-    ["Ukuran kaos", "ukuran kaos"], ["Cara order", "cara order"], ["DP", "dp berapa"]];
+    ["Ukuran kaos", "ukuran kaos apa saja"], ["Cara order", "cara order"], ["DP", "dp berapa"]];
 
   async function send(text) {
     text = text.trim();
@@ -162,6 +162,8 @@
       addMsg(data.reply, "bot");
       renderCard(data.state === "mengumpulkan_data" || data.state === "menunggu_persetujuan" || data.state === "selesai" ? data.draft : null);
       if (data.ready_to_submit) setChoices([["Setuju", "setuju", true], ["Ubah", "ubah"], ["Batal", "batal"]]);
+      else if (data.size_confirmation_pending) setChoices([["Ya, semua", "ya", true], ["Bagi ukuran", "tidak"], ["Batal", "batal"]]);
+      else if (data.can_resume) setChoices([["Lanjut isi draf", "lanjut", true], ["Batal", "batal"]]);
       else if (data.state === "mengumpulkan_data") setChoices([["Batal", "batal"]]);
       else setChoices(START_CHOICES);
     } catch (e) {

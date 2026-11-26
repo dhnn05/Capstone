@@ -37,10 +37,11 @@ def chat(msg: Message):
 @app.get("/drafts")
 def lihat_draf():
     """Melihat semua draf pesanan yang tersimpan (berguna untuk demo dan pengecekan)."""
-    if not engine.DRAFTS_PATH.exists():
-        return []
-    with open(engine.DRAFTS_PATH, encoding="utf8") as f:
-        return [json.loads(line) for line in f if line.strip()]
+    with engine.DRAFT_LOCK:
+        if not engine.DRAFTS_PATH.exists():
+            return []
+        with open(engine.DRAFTS_PATH, encoding="utf8") as f:
+            return [json.loads(line) for line in f if line.strip()]
 
 
 @app.post("/api/orders/draft")
