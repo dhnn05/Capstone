@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot Pemesanan Konveksi 99</title>
+<style>
+  :root {
+    --navy: #233154;
+    --pink: #d6559b;
+    --bg: #eef0f5;
+    --surface: #ffffff;
+    --text: #1d2433;
+    --muted: #5f6a82;
+    --line: #d5d9e4;
+    --bubble-user: #233154;
+    --bubble-user-text: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141a2b;
+      --surface: #1d2540;
+      --text: #e8ebf5;
+      --muted: #9aa5c0;
+      --line: #33406a;
+      --bubble-user: #d6559b;
+      --bubble-user-text: #ffffff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 640px; height: 100%; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  header { background: var(--navy); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  header h1 { font-size: 1rem; margin: 0; font-weight: 650; }
+  header p { margin: 2px 0 0; font-size: .8rem; opacity: .8; }
+  header button { white-space: nowrap; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: .85rem; }
+  header button:hover { background: rgba(255,255,255,.12); }
+  #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; }
+  .bot { align-self: flex-start; background: var(--bg); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .user { align-self: flex-end; background: var(--bubble-user); color: var(--bubble-user-text); border-bottom-right-radius: 4px; }
+  .card { align-self: flex-start; width: 85%; border: 1px solid var(--line); border-left: 4px solid var(--pink); border-radius: 10px; padding: 10px 14px; font-size: .88rem; background: var(--surface); }
+  .card h2 { font-size: .88rem; margin: 0 0 6px; }
+  .card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
+  .card dt { color: var(--muted); }
+  .card dd { margin: 0; overflow-wrap: anywhere; }
+  .card .kosong { color: var(--muted); font-style: italic; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 8px; }
+  .choices button { background: var(--surface); color: var(--text); border: 1px solid var(--pink); border-radius: 999px; padding: 7px 14px; cursor: pointer; font: inherit; font-size: .88rem; }
+  .choices button:hover { background: var(--pink); color: #fff; }
+  .choices button.utama { background: var(--pink); color: #fff; }
+  form { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  input { flex: 1; min-width: 0; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--surface); color: var(--text); }
+  input:focus-visible, button:focus-visible { outline: 3px solid var(--pink); outline-offset: 1px; }
+  form button { background: var(--navy); color: #fff; border: 0; border-radius: 10px; padding: 0 18px; font: inherit; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { form button { background: var(--pink); } }
+  .error { color: #b3261e; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Pemesanan Konveksi 99</h1>
+      <p>Demo chatbot. Pesanan masuk sebagai draf untuk dicek admin.</p>
+    </div>
+    <button type="button" id="reset">Mulai ulang</button>
+  </header>
+  <div id="log" role="log" aria-live="polite"></div>
+  <div class="choices" id="choices"></div>
+  <form id="form" autocomplete="off">
+    <input id="text" type="text" placeholder="Ketik pesan..." aria-label="Pesan">
+    <button type="submit">Kirim</button>
+  </form>
+</div>
+<script>
+  // Jika file ini dibuka langsung (file://), arahkan ke server lokal.
+  const API = location.protocol === "file:" ? "http://localhost:8000" : "";
+  let sessionId = "web-" + Math.random().toString(36).slice(2, 10);
+  const log = document.getElementById("log");
+  const choices = document.getElementById("choices");
+  const input = document.getElementById("text");
+  let lastCard = null;
+
+  const FIELD_NAMES = {
+    customer_name: "Atas nama", product_code: "Produk", material_code: "Bahan", quantity: "Jumlah",
+    sizes: "Ukuran", custom_spec: "Ukuran custom", deadline: "Tenggat"
+  };
+
+  function addMsg(text, who) {
+    const el = document.createElement("div");
+    el.className = "msg " + who;
+    el.textContent = text;
+    log.appendChild(el);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function fmtDate(s) {
+    if (!s || s.length !== 8) return null;
+    return s.slice(6) + "-" + s.slice(4, 6) + "-" + s.slice(0, 4);
+  }
+
+  function renderCard(draft) {
+    if (lastCard) lastCard.remove();
+    lastCard = null;
+    if (!draft) return;
+    const it = draft.items[0];
+    const rows = [
+      ["Atas nama", draft.customer_name],
+      ["Produk", it.product_code],
+      ["Bahan", it.material_code],
+      ["Jumlah", it.quantity ? it.quantity + " pcs" : null],
+      ["Ukuran", it.sizes ? Object.entries(it.sizes).map(([k, v]) => k + " " + v).join(", ") : null],
+      ["Ukuran custom", it.custom_spec ? it.custom_spec.width_cm + " x " + it.custom_spec.height_cm + " cm" : null],
+      ["Tenggat", fmtDate(draft.deadline)]
+    ].filter(r => !(r[0] === "Ukuran" && it.size_mode !== "chart") && !(r[0] === "Ukuran custom" && it.size_mode !== "custom"));
+    const card = document.createElement("div");
+    card.className = "card";
+    const h = document.createElement("h2");
+    h.textContent = "Draf pesanan";
+    const dl = document.createElement("dl");
+    rows.forEach(([k, v]) => {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd");
+      if (v) dd.textContent = v; else { dd.textContent = "belum diisi"; dd.className = "kosong"; }
+      dl.append(dt, dd);
+    });
+    card.append(h, dl);
+    log.appendChild(card);
+    lastCard = card;
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function setChoices(items) {
+    choices.innerHTML = "";
+    items.forEach(([label, text, main]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = label;
+      if (main) b.className = "utama";
+      b.addEventListener("click", () => send(text));
+      choices.appendChild(b);
+    });
+  }
+
+  const START_CHOICES = [["Pesan sekarang", "pesan", true], ["Bahan kaos", "bahan kaos apa saja"],
+    ["Ukuran kaos", "ukuran kaos"], ["Cara order", "cara order"], ["DP", "dp berapa"]];
+
+  async function send(text) {
+    text = text.trim();
+    if (!text) return;
+    addMsg(text, "user");
+    input.value = "";
+    setChoices([]);
+    try {
+      const res = await fetch(API + "/chat", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId, text })
+      });
+      if (!res.ok) throw new Error("status " + res.status);
+      const data = await res.json();
+      addMsg(data.reply, "bot");
+      renderCard(data.state === "mengumpulkan_data" || data.state === "menunggu_persetujuan" || data.state === "selesai" ? data.draft : null);
+      if (data.ready_to_submit) setChoices([["Setuju", "setuju", true], ["Ubah", "ubah"], ["Batal", "batal"]]);
+      else if (data.state === "mengumpulkan_data") setChoices([["Batal", "batal"]]);
+      else setChoices(START_CHOICES);
+    } catch (e) {
+      const el = document.createElement("div");
+      el.className = "msg bot error";
+      el.textContent = "Tidak bisa terhubung ke server. Pastikan perintah uvicorn sedang berjalan, lalu coba lagi.";
+      log.appendChild(el);
+      setChoices(START_CHOICES);
+    }
+    input.focus();
+  }
+
+  function start() {
+    log.innerHTML = ""; lastCard = null;
+    sessionId = "web-" + Math.random().toString(36).slice(2, 10);
+    addMsg("Halo! Saya asisten pemesanan Konveksi 99. Saya bisa membuat draf pesanan dan menjawab soal bahan, ukuran, cara order, dan DP.", "bot");
+    setChoices(START_CHOICES);
+  }
+
+  document.getElementById("form").addEventListener("submit", e => { e.preventDefault(); send(input.value); });
+  document.getElementById("reset").addEventListener("click", start);
+  start();
+</script>
+</body>
+</html>
