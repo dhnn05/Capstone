@@ -7,6 +7,9 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from dialogue import WELL_BEING
+from nlp import preprocess
+
 BASE = Path(__file__).parent
 _DATA = json.loads((BASE / "data" / "products.json").read_text(encoding="utf8"))
 
@@ -60,6 +63,26 @@ def find_material(text: str, product: dict) -> Optional[dict]:
                 if best is None or len(a) > best[0]:
                     best = (len(a), m)
     return best[1] if best else None
+
+
+def material_options(text: str, product: dict) -> List[dict]:
+    low = text.lower()
+    exact = [m for m in product["materials"] if any(re.search(_alias_regex(a), low) for a in m["aliases"])]
+    if exact:
+        return exact
+    words = set(re.findall(r"\b[a-z]{4,}\b", low))
+    return [m for m in product["materials"] if words.intersection(m["name"].lower().split())]
+
+
+def materials_for_other_products(text: str, current_code: str) -> str:
+    options = []
+    for product in PRODUCTS:
+        if product["code"] != current_code:
+            materials = material_options(text, product)
+            if materials:
+                names = ", ".join(m["name"] for m in materials)
+                options.append(f"{product['name']} ({names})")
+    return ", ".join(options)
 
 
 def material_name(product: Optional[dict], code: Optional[str]) -> Optional[str]:
@@ -142,6 +165,15 @@ def answer_bahan(text: str, product_code: Optional[str] = None) -> str:
     if p:
         if not p["materials"]:
             return "%s tidak memakai pilihan bahan khusus." % p["name"]
+        matches = material_options(text, p)
+        if len(matches) > 1:
+            return f"Untuk {p['name']}, maksudmu {' atau '.join(m['name'] for m in matches)}?"
+        if matches:
+            selected = matches[0]
+            detail = selected.get("detail")
+            if detail:
+                return f"{selected['name']} untuk {p['name']}. {detail}"
+            return f"{selected['name']} tersedia untuk {p['name']}. Admin bisa membantu mengonfirmasi karakter kain dan kecocokannya dengan kebutuhanmu."
         return "Bahan %s: %s." % (p["name"], ", ".join(m["name"] for m in p["materials"]))
     lines = ["Bahan per produk:"]
     for p in PRODUCTS:
@@ -164,20 +196,26 @@ def answer_ukuran(text: str, product_code: Optional[str] = None) -> str:
     if p["code"] == "LANYARD":
         return "Lanyard: total panjang desain 95 x 2,4 cm, area tampak depan 85 x 2,4 cm, lipatan kanan dan kiri masing-masing 5 cm."
     chart = SIZE_CHARTS.get(p["size_chart"]) if p["size_chart"] else None
+    biggest = re.search(r"\b(?:paling besar|terbesar|max(?:imal)?|sampai (?:ukuran )?apa)\b", preprocess(text))
     if chart:
         token = r"(xxxxl|xxxl|xxl|xl|4xl|3xl|2xl|xs|s|m|l)"
         size = re.search(rf"\b(?:ukuran\w*|size\w*|kalau|kalo)\s+{token}\b", text, re.I)
         if not size:
             size = re.search(rf"\b{token}\b\s+(?:lebar\w*|panjang\w*|berapa)\b", text, re.I)
-        selected = normalize_size(size[1]) if size else None
+        selected = p["allowed_sizes"][-1] if biggest and p["allowed_sizes"] else normalize_size(size[1]) if size else None
         note = "" if p["sizes_confirmed"] else " Tabel ini sementara dan perlu dikonfirmasi admin."
         if selected and selected in chart["baris"]:
             width, length = chart["baris"][selected]
+            if biggest:
+                return f"Ukuran terbesar {p['name']} adalah {selected}, lebar {width} cm dan panjang {length} cm. Toleransi sekitar 1–2 cm." + note
             return f"{p['name']} ukuran {selected}, lebar {width} cm dan panjang {length} cm. Toleransi sekitar 1–2 cm." + note
         if selected:
             return f"Ukuran {selected} belum tercantum di tabel {p['name']}. Pilihan di tabel: {', '.join(chart['baris'])}." + note
         rows = ["%s: lebar %d cm, panjang %d cm" % (s, v[0], v[1]) for s, v in chart["baris"].items()]
-        return "Ukuran %s:\n%s\nToleransi ukuran sekitar 1-2 cm.%s" % (p["name"], "\n".join(rows), note)
+        prefix = f"Ukuran mengikuti produk {p['name']}.\n" if material_options(text, p) else ""
+        return prefix + "Ukuran %s:\n%s\nToleransi ukuran sekitar 1-2 cm.%s" % (p["name"], "\n".join(rows), note)
+    if biggest and p["allowed_sizes"]:
+        return f"Ukuran terbesar yang tercantum untuk {p['name']} adalah {p['allowed_sizes'][-1]}. Admin perlu mengonfirmasi ukuran dan dimensinya."
     return "Ukuran %s yang tersedia: %s. (Tabel ukuran lengkap belum ada, admin akan mengonfirmasi.)" % (p["name"], ", ".join(p["allowed_sizes"]))
 
 
@@ -204,8 +242,8 @@ def answer_rekomendasi(text: str, product_code: Optional[str] = None) -> str:
     if details and not material:
         return f"Pertimbangan bahan {p['name']}: " + " | ".join(details)
     choices = f"Pilihan bahan {p['name']}: {', '.join(m['name'] for m in p['materials'])}. " if p["materials"] else ""
-    return (choices + "Katalog belum memuat panduan pemilihan bahannya. Admin bisa membantu memilih "
-            "berdasarkan pemakaian dan anggaran. Kalau ingin lanjut membuat draf sambil dibantu memilih, ketik ‘belum tahu’. ").strip()
+    return (choices + "Nyaman atau tidak tergantung pemakaian. Mau dipakai untuk kegiatan apa, Kak? "
+            "Saya bisa bantu mencatat kebutuhanmu untuk dikonsultasikan ke admin.")
 
 
 def answer_terlaris(text: str, product_code: Optional[str] = None) -> str:
@@ -218,9 +256,32 @@ def answer_terlaris(text: str, product_code: Optional[str] = None) -> str:
 
 
 def lainnya_reply(text: str) -> str:
+    if WELL_BEING.fullmatch(preprocess(text)):
+        return "Baik, terima kasih sudah tanya, Kak! Lagi cari produk untuk acara atau mau cek katalog dulu?"
     if re.search(r"terima kasih|makasih|thanks|thx|terimakasih", text.lower()):
         return "Sama-sama! Kalau ada yang ingin ditanyakan atau dipesan, tinggal ketik ya."
+    if re.fullmatch(r"(?:halo|hai)(?:\s+(?:kak|admin))?", preprocess(text)):
+        return "Halo, Kak! Mau tanya produk atau mulai pesan?"
     return SAPAAN
+
+
+def answer_harga(text: str, product_code: Optional[str]) -> str:
+    norm = preprocess(text)
+    p = referenced_product(text, product_code)
+    ranking = re.search(r"\b(?:ter|paling )(mahal|murah)\b", norm)
+    if ranking:
+        if p and re.search(r"\bbahan\w*\b", norm):
+            return f"Katalog belum memuat harga masing-masing bahan {p['name']}, jadi urutan harganya perlu dicek ke admin. {HARGA}"
+        return f"Katalog belum memuat daftar harga untuk menentukan pilihan ter{ranking[1]}. {HARGA}"
+    if p and re.search(r"\b(?:masing masing|tiap bahan|per bahan)\b", norm):
+        return f"Harga per bahan {p['name']} belum tercantum di katalog. Untuk membandingkan pilihan, admin perlu tahu jumlah dan desainnya."
+    return HARGA
+
+
+def answer_pay_now(order_code: Optional[str]) -> str:
+    opening = f"Draf {order_code} sudah tercatat. " if order_code else ""
+    return (opening + "Pembayaran bisa dilakukan setelah admin mengonfirmasi harga dan memberikan instruksi pembayaran. "
+            f"Setelah itu, kamu bisa bayar DP minimal {DEPOSIT_PERCENT}%.")
 
 
 def faq_answer(intent: str, text: str, product_code: Optional[str] = None) -> str:
@@ -233,7 +294,7 @@ def faq_answer(intent: str, text: str, product_code: Optional[str] = None) -> st
     if intent == "tanya_dp":
         return DP
     if intent == "tanya_harga":
-        return HARGA
+        return answer_harga(text, product_code)
     if intent == "tanya_produk":
         return answer_produk(text)
     if intent == "tanya_rekomendasi":

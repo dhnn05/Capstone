@@ -31,7 +31,9 @@ Buka [halaman chat](http://localhost:8000), [dokumentasi API](http://localhost:8
 | Catat Combed 1 kaos S ya, DP berapa? | Bot mencatat 1 kaos Combed ukuran S dan menjawab pertanyaan DP. |
 | Masukkan tenggat dan nama, lalu balas `setuju` | Bot menyimpan draf yang sudah ditinjau. |
 
-Untuk satu ukuran dengan jumlah draf lebih dari satu, bot bisa meminta konfirmasi. Tulis `semuanya M` jika seluruh pesanan berukuran M atau `S 5, M 7` untuk membagi ukuran. Pisahkan kalimat tanya dan instruksi draf dengan tanda baca untuk membantu bot memahami pesan campuran.
+Untuk satu ukuran dengan jumlah draf lebih dari satu, bot bisa meminta konfirmasi. Tulis `semuanya M` jika seluruh pesanan berukuran M atau `S 5, M 7` untuk membagi ukuran. Bot juga membaca format seperti `S5` atau `S nya 5 dan XL nya 3` serta bisa melengkapi ukuran bertahap saat total pesanan sudah diketahui. Pisahkan kalimat tanya dan instruksi draf dengan tanda baca untuk membantu bot memahami pesan campuran.
+
+Untuk usulan pengiriman seperti `bisa kirim hari Minggu tanggal 29`, bot menyebut tanggal lengkap dan meminta konfirmasi sebelum mencatat tenggat. Jadwal produksi dan pengiriman dikonfirmasi admin. Nama bisa ditulis seperti `nama saya Raka` dan tanggal lengkap seperti `29 November 2026`.
 
 ## Katalog dan kebijakan toko
 
@@ -51,7 +53,7 @@ Topik tanpa data terverifikasi diarahkan ke admin. Tabel ukuran yang masih semen
 |---|---|
 | `data/intents.csv` | 352 kalimat latih berlabel yang mencakup 14 intent. |
 | `data/test_cases.csv` | 64 kalimat uji intent. Data ini diperiksa terhadap data latih setelah normalisasi. |
-| `data/dialogue_cases.json` | 26 skenario percakapan yang memeriksa jawaban dan isi draf. |
+| `data/dialogue_cases.json` | 31 skenario percakapan yang memeriksa jawaban dan isi draf. |
 | `dialogue.py`, `engine.py` | Penanganan pertanyaan, instruksi, konteks produk, dan status draf. |
 | `order_parser.py`, `knowledge.py` | Ekstraksi detail pesanan dan jawaban berdasarkan katalog. |
 | `data/unlabeled.csv` | Sampel pesan dengan estimasi keyakinan rendah untuk ditinjau saat menemukan kesalahan klasifikasi. |
@@ -104,7 +106,7 @@ Response:
 - Tanggal memakai format `yyyymmdd` (string), contoh `20261220`.
 - `size_mode`: `chart` (jumlah per ukuran di `sizes`), `custom` (ID card, di `custom_spec`), `none` (lanyard).
 - Saat pelanggan menyetujui, respons memuat `order_code`.
-- `can_resume` muncul setelah FAQ ketika draf siap dilanjutkan. `size_confirmation_pending` muncul saat bot menunggu konfirmasi pembagian ukuran.
+- `can_resume` muncul setelah FAQ ketika draf siap dilanjutkan. `size_confirmation_pending` dan `date_confirmation_pending` menandai konfirmasi ukuran atau tenggat.
 - `intent` untuk pesan campuran yang mengisi draf adalah `buat_pesanan`. Jawaban FAQ ikut disampaikan di `reply`.
 
 ## Menghubungkan ke dashboard

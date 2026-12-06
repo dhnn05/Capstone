@@ -787,5 +787,431 @@
         ]
       }
     ]
+  },
+  {
+    "scenario": "Umpan balik percakapan pelanggan sampai pembayaran",
+    "steps": [
+      {
+        "text": "halo",
+        "reply_has": [
+          "Halo, Kak!"
+        ]
+      },
+      {
+        "text": "bagaimana kabarnya kak",
+        "intent": "lainnya",
+        "reply_has": [
+          "terima kasih sudah tanya"
+        ]
+      },
+      {
+        "text": "disini produk paling laris apa ya?",
+        "intent": "tanya_terlaris",
+        "reply_has": [
+          "belum punya data penjualan"
+        ]
+      },
+      {
+        "text": "ada jual apa aja ya",
+        "intent": "tanya_produk",
+        "reply_has": [
+          "ID Card"
+        ]
+      },
+      {
+        "text": "harga termurah untuk hal yang bisa dipesan apa aja?",
+        "intent": "tanya_harga",
+        "reply_has": [
+          "daftar harga",
+          "termurah"
+        ]
+      },
+      {
+        "text": "kaos yang paling nyaman apa ya",
+        "intent": "tanya_rekomendasi",
+        "reply_has": [
+          "Cotton Combed",
+          "kegiatan apa"
+        ]
+      },
+      {
+        "text": "buat kegiatan Outdoor kak",
+        "intent": "tanya_rekomendasi",
+        "reply_has": [
+          "bahan Kaos"
+        ]
+      },
+      {
+        "text": "belim tau kak",
+        "intent": "lainnya",
+        "reply_has": [
+          "Santai"
+        ],
+        "reply_lacks": [
+          "Saya asisten"
+        ]
+      },
+      {
+        "text": "ini ukuran kaos paling besar apa ya kak",
+        "intent": "tanya_ukuran",
+        "reply_has": [
+          "XXXL",
+          "58 cm",
+          "80 cm"
+        ],
+        "reply_lacks": [
+          "S: lebar"
+        ]
+      },
+      {
+        "text": "bahan paling mahal apa ya?",
+        "intent": "tanya_harga",
+        "reply_has": [
+          "harga masing-masing bahan Kaos"
+        ]
+      },
+      {
+        "text": "berapa masing masing harganya kak",
+        "intent": "tanya_harga",
+        "reply_has": [
+          "Harga per bahan Kaos"
+        ]
+      },
+      {
+        "text": "tadi ada jual apa aja kak",
+        "intent": "tanya_produk"
+      },
+      {
+        "text": "pdh nya ada ukuran apa aja",
+        "intent": "tanya_ukuran",
+        "reply_has": [
+          "PDH/PDL/Vest"
+        ]
+      },
+      {
+        "text": "gimana cara pesan kak?",
+        "intent": "tanya_cara_order"
+      },
+      {
+        "text": "ohhhh, jadi bahan yang paling nyaman apa kak",
+        "intent": "tanya_rekomendasi",
+        "reply_has": [
+          "Nagata Japan",
+          "kegiatan apa"
+        ]
+      },
+      {
+        "text": "bahan japan itu bagaimana kak",
+        "intent": "tanya_bahan",
+        "reply_has": [
+          "Nagata Japan atau Japan Sumtex"
+        ]
+      },
+      {
+        "text": "Japan Sumtex kak",
+        "intent": "tanya_bahan",
+        "reply_has": [
+          "Japan Sumtex tersedia untuk PDH/PDL/Vest"
+        ]
+      },
+      {
+        "text": "boleh lihat ukuran bahan japan",
+        "intent": "tanya_ukuran",
+        "reply_has": [
+          "Ukuran mengikuti produk PDH"
+        ]
+      },
+      {
+        "text": "ok kak saya mau pesan",
+        "intent": "buat_pesanan",
+        "reply_has": [
+          "Produk apa"
+        ]
+      },
+      {
+        "text": "mau seragam dan japan kak",
+        "reply_has": [
+          "PDH/PDL/Vest (Nagata Japan, Japan Sumtex)"
+        ],
+        "draft": {
+          "product_code": "SERAGAM",
+          "material_code": null
+        }
+      },
+      {
+        "text": "nama saya Raka, kemudian mau bahan kapan, dengan jumlah 10",
+        "reply_has": [
+          "bahan 'kapan'"
+        ],
+        "draft": {
+          "customer_name": "Raka",
+          "quantity": 10,
+          "material_code": null
+        }
+      },
+      {
+        "text": "bahannya mau oxford 10 buah",
+        "draft": {
+          "material_code": "OXFORD",
+          "quantity": 10
+        }
+      },
+      {
+        "text": "dan ukuran s nya 5 dan xl nya 3 dan m nya 2",
+        "draft": {
+          "sizes": {
+            "S": 5,
+            "XL": 3,
+            "M": 2
+          },
+          "quantity": 10
+        }
+      },
+      {
+        "text": "bisa kirim hari minggu tanggal 29",
+        "intent": "tanya_pengiriman",
+        "reply_has": [
+          "Minggu, 29 November 2026",
+          "Admin tetap perlu"
+        ],
+        "draft": {
+          "deadline": null
+        },
+        "date_confirmation_pending": true
+      },
+      {
+        "text": "ya",
+        "draft": {
+          "customer_name": "Raka",
+          "deadline": "20261129",
+          "sizes": {
+            "S": 5,
+            "XL": 3,
+            "M": 2
+          }
+        },
+        "state": "menunggu_persetujuan"
+      },
+      {
+        "text": "setuju",
+        "state": "selesai",
+        "saved": 1
+      },
+      {
+        "text": "bisa langsung bayar saja kak?",
+        "intent": "tanya_dp",
+        "reply_has": [
+          "Draf DRF-20261126-",
+          "instruksi pembayaran",
+          "60%"
+        ],
+        "saved": 1
+      }
+    ]
+  },
+  {
+    "scenario": "Ukuran ditambahkan bertahap",
+    "steps": [
+      {
+        "text": "mau pesan seragam oxford 10 buah",
+        "intent": "buat_pesanan",
+        "draft": {
+          "product_code": "SERAGAM",
+          "material_code": "OXFORD",
+          "quantity": 10
+        }
+      },
+      {
+        "text": "s5",
+        "reply_has": [
+          "Masih kurang 5 pcs"
+        ],
+        "draft": {
+          "sizes": {
+            "S": 5
+          }
+        }
+      },
+      {
+        "text": "xlnya 3",
+        "reply_has": [
+          "Masih kurang 2 pcs"
+        ],
+        "draft": {
+          "sizes": {
+            "S": 5,
+            "XL": 3
+          }
+        }
+      },
+      {
+        "text": "m nya 2",
+        "reply_has": [
+          "tenggat"
+        ],
+        "draft": {
+          "sizes": {
+            "S": 5,
+            "XL": 3,
+            "M": 2
+          },
+          "quantity": 10
+        }
+      },
+      {
+        "text": "29 november 26",
+        "draft": {
+          "deadline": "20261129"
+        }
+      },
+      {
+        "text": "nama saya Raka",
+        "draft": {
+          "customer_name": "Raka"
+        },
+        "state": "menunggu_persetujuan"
+      }
+    ]
+  },
+  {
+    "scenario": "Ukuran ringkas dan nama dengan singkatan",
+    "steps": [
+      {
+        "text": "mau pesan seragam oxford 10 buah",
+        "intent": "buat_pesanan",
+        "draft": {
+          "product_code": "SERAGAM",
+          "material_code": "OXFORD",
+          "quantity": 10
+        }
+      },
+      {
+        "text": "s5, xl 3, m2",
+        "draft": {
+          "sizes": {
+            "S": 5,
+            "XL": 3,
+            "M": 2
+          }
+        }
+      },
+      {
+        "text": "29 november 26",
+        "draft": {
+          "deadline": "20261129"
+        }
+      },
+      {
+        "text": "a.n. Raka",
+        "draft": {
+          "customer_name": "Raka"
+        },
+        "state": "menunggu_persetujuan"
+      }
+    ]
+  },
+  {
+    "scenario": "Usulan tenggat dengan hari yang salah dan penolakan",
+    "steps": [
+      {
+        "text": "mau pesan seragam oxford 10 buah",
+        "intent": "buat_pesanan",
+        "draft": {
+          "product_code": "SERAGAM",
+          "material_code": "OXFORD",
+          "quantity": 10
+        }
+      },
+      {
+        "text": "5 S 3 XL 2 M",
+        "draft": {
+          "sizes": {
+            "S": 5,
+            "XL": 3,
+            "M": 2
+          }
+        }
+      },
+      {
+        "text": "bisa kirim sabtu tanggal 29",
+        "reply_has": [
+          "jatuh pada hari minggu"
+        ],
+        "draft": {
+          "deadline": null
+        },
+        "date_confirmation_pending": false
+      },
+      {
+        "text": "bisa kirim minggu tgl 29",
+        "reply_has": [
+          "Minggu, 29 November 2026"
+        ],
+        "draft": {
+          "deadline": null
+        },
+        "date_confirmation_pending": true
+      },
+      {
+        "text": "bisa kirim Sabtu tanggal 29 November 2026",
+        "reply_has": [
+          "jatuh pada hari minggu"
+        ],
+        "draft": {
+          "deadline": null
+        },
+        "date_confirmation_pending": false
+      },
+      {
+        "text": "bisa kirim hari minggu tanggal 29",
+        "draft": {
+          "deadline": null
+        },
+        "date_confirmation_pending": true
+      },
+      {
+        "text": "tidak",
+        "reply_has": [
+          "Kapan pesanan dibutuhkan"
+        ],
+        "draft": {
+          "deadline": null
+        },
+        "date_confirmation_pending": false
+      },
+      {
+        "text": "29 november 26",
+        "draft": {
+          "deadline": "20261129"
+        },
+        "date_confirmation_pending": false
+      }
+    ]
+  },
+  {
+    "scenario": "Pelanggan memilih bahan Jepang yang spesifik",
+    "steps": [
+      {
+        "text": "mau pesan pdh",
+        "draft": {
+          "product_code": "PDH"
+        }
+      },
+      {
+        "text": "Bahan: Japan",
+        "reply_has": [
+          "Nagata Japan, Japan Sumtex"
+        ],
+        "draft": {
+          "material_code": null
+        }
+      },
+      {
+        "text": "Japan Sumtex",
+        "draft": {
+          "material_code": "JAPAN_SUMTEX"
+        }
+      }
+    ]
   }
 ]

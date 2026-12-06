@@ -7,6 +7,7 @@ from datetime import date
 from typing import Dict, List, Optional, Tuple
 
 import knowledge as kb
+from nlp import preprocess
 
 MONTHS = {
     "januari": 1, "jan": 1, "februari": 2, "feb": 2, "maret": 3, "mar": 3, "april": 4, "apr": 4,
@@ -19,6 +20,12 @@ SIZE_TOKEN = "xxxxl|xxxl|xxl|xl|4xl|3xl|2xl|xs|s|m|l"
 MONTH_ALT = "|".join(sorted(MONTHS, key=len, reverse=True))
 FIELD_END = rf"(?=\s+\b(?:{KEYS})\s*[:=]|[\n;]|$)"
 ALL_FIELDS = re.compile(rf"\b(?:{KEYS})\s*[:=]\s*(.+?){FIELD_END}", re.I)
+WEEKDAYS = ("senin", "selasa", "rabu", "kamis", "jumat", "sabtu", "minggu")
+UNFORMATTED_NAME = re.compile(
+    r"\b(?:nama(?:nya)?\s+(?:saya|aku|kami|pemesan)(?:\s+adalah)?(?:\s*[:=]\s*|\s+)|atas nama\s+|a\.n\.?(?:\s+|:\s*))"
+    r"([^\n,;]+?)(?=\s+(?:(?:dan|dengan|lalu|kemudian)\s+)?(?:jumlah|ukuran|tenggat|deadline|mau|ingin)\b|[\n,;]|$)",
+    re.I,
+)
 
 
 def field(text: str, *names: str) -> Optional[str]:
@@ -48,10 +55,12 @@ def parse_date(text: str, today: Optional[date] = None) -> Tuple[Optional[str], 
         if m:
             d = _mk(int(m[1]), int(m[2]), int(m[3]))
     if d is None:
-        m = re.search(r"\b(\d{1,2})\s*(%s)\b\.?(?:\s*(\d{4}))?" % MONTH_ALT, low)
+        m = re.search(r"\b(\d{1,2})\s*(%s)\b\.?(?:\s+(\d{4}|\d{2})\b)?" % MONTH_ALT, low)
         if m:
-            year = int(m[3]) if m[3] else today.year
+            year = int(m[3]) + (2000 if len(m[3]) == 2 else 0) if m[3] else today.year
             d = _mk(year, MONTHS[m[2]], int(m[1]))
+            if not d:
+                return None, "Tanggal itu tidak ada di kalender. Kirim tanggal lengkap yang akan datang."
             if d and not m[3] and d < today:  # tanpa tahun dan sudah lewat -> tahun depan
                 d = _mk(year + 1, MONTHS[m[2]], int(m[1]))
     if d is None:
@@ -63,17 +72,51 @@ def parse_date(text: str, today: Optional[date] = None) -> Tuple[Optional[str], 
         return None, None
     if d < today:
         return None, "Tenggat %s sudah lewat. Mohon kirim tanggal yang akan datang." % d.strftime("%d-%m-%Y")
+    weekday = specified_weekday(text)
+    if weekday and WEEKDAYS[d.weekday()] != weekday:
+        return None, f"Tanggal {d.strftime('%d-%m-%Y')} jatuh pada hari {WEEKDAYS[d.weekday()]}. Hari atau tanggal mana yang dimaksud?"
     return d.strftime("%Y%m%d"), None
+
+
+def specified_weekday(text: str) -> Optional[str]:
+    norm = preprocess(text.replace("'", ""))
+    match = re.search(rf"\b(?:hari\s+)?({'|'.join(WEEKDAYS)})\s+(?:tanggal\b|\d)", norm)
+    return match[1] if match else None
+
+
+def propose_partial_date(text: str, today: date) -> Tuple[Optional[str], Optional[str]]:
+    """Baca tanggal tanpa bulan sebagai usulan yang perlu dikonfirmasi pelanggan."""
+    norm = preprocess(text.replace("'", ""))
+    m = re.search(r"\btanggal\s+(\d{1,2})(?:\s+(?:ya|kak|admin|ini|saja))*$", norm)
+    if not m:
+        return None, None
+    day = int(m[1])
+    if not 1 <= day <= 31:
+        return None, "Tanggal itu tidak valid. Tulis tanggal, bulan, dan tahun."
+    weekday = specified_weekday(text)
+    for offset in range(3):
+        year, month = divmod(today.month - 1 + offset, 12)
+        candidate = _mk(today.year + year, month + 1, day)
+        if not candidate or candidate < today:
+            continue
+        if weekday and WEEKDAYS[candidate.weekday()] != weekday:
+            return None, f"Tanggal {day} terdekat jatuh pada hari {WEEKDAYS[candidate.weekday()]}. Sebutkan juga bulan dan tahunnya supaya saya bisa cek tanggal yang kamu maksud."
+        return candidate.strftime("%Y%m%d"), None
+    return None, "Sebutkan tanggal, bulan, dan tahun supaya saya bisa cek tanggal yang kamu maksud."
 
 
 def parse_sizes(text: str) -> Dict[str, int]:
     line = field(text, "ukuran")
     src = line or text
-    found = re.findall(r"\b(%s)\b\s*[=:x\-]?\s*(\d+)\b" % SIZE_TOKEN, src, re.I)
+    first = rf"\b({SIZE_TOKEN})(?:\s*-?\s*nya)?\s*[=:x\-]?\s*(\d+)\b"
+    reverse = rf"\b(\d+)\s*(?:pcs|pc|buah|biji)?\s*(?:ukuran|size)?\s*\b({SIZE_TOKEN})\b"
+    found = re.findall(first, src, re.I)
+    reverse_pairs = re.findall(reverse, src, re.I)
+    if len(reverse_pairs) >= 2 and re.match(rf"^\s*(?:ukuran\s+)?\d+\s+(?:ukuran\s+)?(?:{SIZE_TOKEN})\b", src, re.I):
+        found = [(s, n) for n, s in reverse_pairs]
     if not found:
-        alt = re.findall(r"\b(\d+)\s*(?:pcs|pc|buah|biji)?\s*(?:ukuran|size)?\s*\b(%s)\b" % SIZE_TOKEN, src, re.I)
-        if line or len(alt) >= 2:
-            found = [(s, n) for n, s in alt]
+        if line or len(reverse_pairs) >= 2:
+            found = [(s, n) for n, s in reverse_pairs]
     sizes: Dict[str, int] = {}
     for s, n in found:
         key = kb.normalize_size(s)
@@ -83,8 +126,8 @@ def parse_sizes(text: str) -> Dict[str, int]:
 
 def tidak_tahu(text: str) -> bool:
     """Jawaban singkat seperti 'belum tahu' atau 'terserah admin' (bukan pertanyaan)."""
-    low = text.lower()
-    if "?" in low or len(low.split()) > 6:
+    low = preprocess(text)
+    if "?" in text or len(low.split()) > 6:
         return False
     return re.search(r"\b(belum tahu|belum tau|belum yakin|bingung|terserah|bebas|diskusi|ikut admin|dibantu admin|serah admin)\b", low) is not None
 
@@ -138,8 +181,11 @@ def parse_name(text: str) -> Optional[str]:
     v = field(text, "nama")
     if v:
         return v
-    m = re.search(r"\b(?:atas nama|a\.n\.?)\s+([^\n,;]+)", text, re.I)
-    return m.group(1).strip() if m else None
+    m = UNFORMATTED_NAME.search(text)
+    if not m:
+        return None
+    name = re.sub(r"\s+(?:kak|admin|ya)$", "", m[1].strip(), flags=re.I)
+    return name if is_name_reply(name) else None
 
 
 def is_name_reply(text: str) -> bool:
@@ -159,7 +205,7 @@ def parse_message(text: str, current_product: Optional[str] = None, asking: Opti
         return {"customer_name": text.strip()}, []
     found: dict = {}
     warnings: List[str] = []
-    free_text = ALL_FIELDS.sub(" ", text)
+    free_text = UNFORMATTED_NAME.sub(" ", ALL_FIELDS.sub(" ", text))
 
     # produk
     prod_text = field(text, "produk") or free_text
@@ -174,11 +220,25 @@ def parse_message(text: str, current_product: Optional[str] = None, asking: Opti
 
     # bahan
     if active and active["materials"]:
-        mat = kb.find_material(field(text, "bahan") or free_text, active)
+        explicit_material = field(text, "bahan")
+        material_text = explicit_material or free_text
+        candidates = kb.material_options(material_text, active)
+        mat = kb.find_material(material_text, active) if len(candidates) == 1 else None
         if mat:
             found["material_code"] = mat["code"]
         elif asking == "material_code" and tidak_tahu(text):
             found["material_code"] = "TBD"
+        else:
+            requested = re.search(r"\b(?:mau|ingin|pilih|pakai|pake)\s+bahan\s+([^\n,;]+?)(?=\s+(?:dengan|jumlah|ukuran|kak|ya)\b|[\n,;]|$)", free_text, re.I)
+            requested_name = explicit_material or (requested[1].strip() if requested else None)
+            if candidates:
+                warnings.append("Untuk %s, sebutkan bahan lengkapnya: %s." % (active["name"], ", ".join(m["name"] for m in candidates)))
+            elif requested_name or product:
+                others = kb.materials_for_other_products(requested_name or free_text, active["code"])
+                if others:
+                    warnings.append(f"Pilihan kain itu tercantum untuk {others}. Bahan draf {active['name']} belum dipilih.")
+                elif requested_name:
+                    warnings.append(f"Saya belum menemukan bahan '{requested_name}' di pilihan {active['name']}. Bisa cek kembali namanya?")
 
     # jumlah, ukuran, ukuran custom
     qty_field = field(text, "jumlah")

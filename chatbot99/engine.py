@@ -12,7 +12,7 @@ from typing import Dict, List, Optional
 import knowledge as kb
 from dialogue import message_clauses, noncommittal, order_instruction, question_topic, social_message, update_instruction
 from nlp import preprocess
-from order_parser import parse_message
+from order_parser import WEEKDAYS, parse_date, parse_message, propose_partial_date
 from train import load_model
 
 BASE = Path(__file__).parent
@@ -68,7 +68,7 @@ def maybe_log(text: str, intent: str, conf: float):
 
 def new_session() -> dict:
     return {"state": None, "asking": None, "draft": {}, "raw": [], "topic_product": None,
-            "faq_paused": False, "confirm_size": None}
+            "faq_paused": False, "confirm_size": None, "confirm_deadline": None, "last_order_code": None}
 
 
 def get_session(sid: str) -> dict:
@@ -240,6 +240,8 @@ def payload(s: dict, reply: str, intent: str, conf: float = 1.0, warnings: Optio
     }
     if s["confirm_size"]:
         out["size_confirmation_pending"] = True
+    if s["confirm_deadline"]:
+        out["date_confirmation_pending"] = True
     if s["faq_paused"] and s["state"] == "mengumpulkan_data":
         out["can_resume"] = True
     if extra:
@@ -254,7 +256,11 @@ def continue_order(s: dict, intent: str, conf: float, warnings: List[str], intro
     miss = missing_fields(d)
     if mism:
         s["state"], s["asking"] = "mengumpulkan_data", "sizes"
-        reply = "%s Kirim ulang jumlah atau pembagian ukurannya ya." % mism
+        remaining = d["quantity"] - sum(d["sizes"].values())
+        if remaining > 0:
+            reply = f"{mism} Masih kurang {remaining} pcs. Kirim ukuran sisanya atau tulis pembagian lengkapnya."
+        else:
+            reply = f"{mism} Kirim ulang jumlah atau pembagian ukurannya ya."
         return payload(s, intro + reply, intent, conf, warnings)
     if not miss:
         s["state"], s["asking"] = "menunggu_persetujuan", None
@@ -295,7 +301,9 @@ def answer_questions(s: dict, questions: list[tuple[str, str, float]]) -> str:
         if p and intent != "tanya_produk" and intent in kb.FAQ_INTENTS:
             s["topic_product"] = p["code"]
         context = s["topic_product"] or s["draft"].get("product_code")
-        if intent in kb.FAQ_INTENTS:
+        if intent == "tanya_dp" and re.search(r"\b(?:langsung bayar|bayar (?:sekarang|langsung))\b", preprocess(question)):
+            reply = kb.answer_pay_now(s["last_order_code"])
+        elif intent in kb.FAQ_INTENTS:
             reply = kb.faq_answer(intent, question, context)
         else:
             reply = "Bisa diperjelas pertanyaannya? Saya bisa bantu cek produk, bahan, ukuran, dan ketentuan pemesanan."
@@ -307,6 +315,8 @@ def answer_questions(s: dict, questions: list[tuple[str, str, float]]) -> str:
 def group_message(text: str) -> tuple[str, list[tuple[str, str, float]]]:
     details, questions = [], []
     for clause in message_clauses(text):
+        if social_message(clause):
+            continue
         is_question, topic = question_topic(clause)
         if not topic and is_question:
             # Pertanyaan lanjutan seperti "kalau M?" merujuk ke ukuran produk yang sudah dibahas.
@@ -321,7 +331,7 @@ def group_message(text: str) -> tuple[str, list[tuple[str, str, float]]]:
             questions.append((clause, intent if intent in kb.FAQ_INTENTS and conf >= THRESHOLD else "tidak_jelas", conf))
         elif noncommittal(clause):
             questions.append((clause, "tidak_jelas", 0.0))
-        elif not social_message(clause):
+        else:
             details.append(clause)
     return "\n".join(details), questions
 
@@ -343,17 +353,54 @@ def confirm_order(s: dict, session_id: str) -> dict:
     result = payload(s, reply, "buat_pesanan", warnings=[res["warning"]] if res["warning"] else [],
                      extra={"order_code": res["code"]})
     SESSIONS[session_id] = new_session()
+    SESSIONS[session_id]["last_order_code"] = res["code"]
     return result
+
+
+def offer_deadline(s: dict, text: str) -> Optional[dict]:
+    is_question, topic = question_topic(text)
+    delivery_question = is_question and topic in {"tanya_pengiriman", "tanya_pengerjaan"}
+    today = date.today()
+    complete, warning = parse_date(text, today)
+    if delivery_question and complete:
+        proposed = complete
+    elif complete or warning:
+        # Tanggal lengkap yang dikirim sebagai detail draf diproses oleh parser utama.
+        if delivery_question and warning:
+            s["confirm_deadline"] = None
+            return payload(s, warning, topic)
+        return None
+    elif delivery_question or not is_question:
+        proposed, warning = propose_partial_date(text, today)
+    else:
+        return None
+    if warning:
+        s["confirm_deadline"] = None
+        return payload(s, warning, topic or "buat_pesanan", 1.0)
+    if not proposed:
+        return None
+    s["confirm_deadline"] = proposed
+    weekday = WEEKDAYS[date(int(proposed[:4]), int(proposed[4:6]), int(proposed[6:])).weekday()].capitalize()
+    formatted = f"{weekday}, {format_date(proposed)}"
+    reply = (f"Maksudnya {formatted}, Kak? Balas ‘ya’ untuk mencatatnya sebagai tenggat draf. "
+             "Admin tetap perlu mengonfirmasi jadwal pengerjaan dan pengiriman.")
+    return payload(s, reply, topic or "buat_pesanan")
 
 
 def update_order(s: dict, found: dict, warns: list[str], details: str,
                  questions: list[tuple[str, str, float]], intro: str = "") -> dict:
     d = s["draft"]
     s["confirm_size"] = None
+    s["confirm_deadline"] = None
     size = found.get("single_size")
     qty = found.get("quantity") or d.get("quantity")
     size_only = size and not found.get("quantity") and not re.search(r"\b(?:semua(?:nya)?|seluruhnya)\b", preprocess(details))
     current_size = d.get("sizes")
+    if (qty and current_size and found.get("sizes") and d.get("quantity_source") == "explicit"
+            and qty == d["quantity"] and found.get("product_code", d.get("product_code")) == d.get("product_code")
+            and sum(current_size.values()) < qty and sum(found["sizes"].values()) < qty
+            and not re.search(r"\b(?:ubah|ganti|ulang|revisi)\b", preprocess(details))):
+        found["sizes"] = {**current_size, **found["sizes"]}
     if qty and qty > 1 and size_only and current_size != {size: qty}:
         p = kb.get_product(found.get("product_code") or d.get("product_code"))
         if p and size not in p["allowed_sizes"]:
@@ -395,10 +442,21 @@ def handle_message(session_id: str, text: str) -> dict:
 
     if command in CANCEL:
         SESSIONS[session_id] = new_session()
+        SESSIONS[session_id]["last_order_code"] = s["last_order_code"]
         return payload(SESSIONS[session_id], "Baik, draf dibatalkan. Ketik ‘pesan’ jika ingin mulai lagi.", "batal")
 
     active = s["state"] in ACTIVE_STATES
     confirmation = s["confirm_size"]
+    deadline = s["confirm_deadline"]
+    if deadline and command in YES - {"lanjut"}:
+        _, warning = parse_date(deadline, date.today())
+        if warning:
+            s["confirm_deadline"] = None
+            return payload(s, warning, "buat_pesanan")
+        return update_order(s, {"deadline": deadline}, [], text, [], f"Saya catat tenggat {format_date(deadline)}.\n\n")
+    if deadline and command in CHANGE:
+        s["confirm_deadline"] = None
+        return payload(s, prompt_for("deadline", s["draft"]), "buat_pesanan")
     if confirmation and command in YES - {"lanjut"}:
         sizes = {confirmation["size"]: confirmation["quantity"]}
         return update_order(s, {"sizes": sizes}, [], text, [])
@@ -409,6 +467,8 @@ def handle_message(session_id: str, text: str) -> dict:
     if s["state"] == "menunggu_persetujuan" and command in YES - {"lanjut"}:
         return confirm_order(s, session_id)
     if active and command == "lanjut":
+        if deadline:
+            return payload(s, f"Catat {format_date(deadline)} sebagai tenggat? Balas ‘ya’ atau kirim tanggal lain.", "buat_pesanan")
         if confirmation:
             return payload(s, f"Semua {confirmation['quantity']} pcs ukuran {confirmation['size']}?",
                            "buat_pesanan")
@@ -418,13 +478,31 @@ def handle_message(session_id: str, text: str) -> dict:
         s["state"], s["asking"] = "mengumpulkan_data", None
         return payload(s, "Bagian mana yang ingin diubah? Contoh ‘jumlah: 60’ atau ‘ganti ke jersey’.", "buat_pesanan")
 
+    if not active and command in {"belum tahu", "belum yakin", "tidak tahu", "bingung"}:
+        reply = "Santai, Kak. Kalau belum tahu kebutuhannya, kita bisa mulai dari jenis produknya. Ketik ‘pesan’ kalau ingin buat draf sambil dibantu pilih bahan."
+        return payload(s, reply, "lainnya")
+    consulted_product = kb.get_product(s["topic_product"])
+    if not active and consulted_product:
+        material = kb.find_material(command, consulted_product)
+        if material and command in material["aliases"]:
+            return payload(s, kb.answer_bahan(text, consulted_product["code"]), "tanya_bahan")
+        use_reply = re.match(r"^(?:buat|untuk|dipakai untuk)\s+(?:kegiatan|acara|luar ruangan|outdoor|indoor|harian|olahraga)\b", command)
+        if use_reply and not re.search(r"\b(?:pesan|order|buatkan|\d+)\b", command):
+            reply = (f"Untuk kebutuhan itu, admin bisa bantu memilih bahan {consulted_product['name']} dengan mempertimbangkan ketebalan, "
+                     "kenyamanan, dan anggaran. Ketik ‘pesan’ kalau ingin mulai buat draf.")
+            return payload(s, reply, "tanya_rekomendasi")
+    if active and s["asking"] == "deadline" and len(message_clauses(text)) == 1:
+        proposal = offer_deadline(s, text)
+        if proposal:
+            return proposal
+
     details, questions = group_message(text)
     if not details:
         return faq_response(s, questions) if questions else payload(s, kb.lainnya_reply(text), "lainnya")
 
     d = s["draft"]
     product = d.get("product_code")
-    found, warns = parse_message(details, product, s["asking"])
+    found, warns = parse_message(details, product, s["asking"], today=date.today())
     explicit_update = update_instruction(details)
     start = order_instruction(details)
     product_field = bool(re.search(r"\bproduk\s*[:=]", details, re.I))

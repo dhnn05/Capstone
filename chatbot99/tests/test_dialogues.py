@@ -2,6 +2,7 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
+from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -16,6 +17,12 @@ from app import app
 CASES_FILE = Path(__file__).resolve().parents[1] / "data" / "dialogue_cases.json"
 
 
+class ReplayDate(date):
+    @classmethod
+    def today(cls):
+        return cls(2026, 11, 26)
+
+
 class DialogueTests(TestCase):
     def setUp(self):
         resources = ExitStack()
@@ -23,7 +30,7 @@ class DialogueTests(TestCase):
         temp = Path(resources.enter_context(TemporaryDirectory()))
         resources.enter_context(patch.multiple(
             engine, SESSIONS={}, DRAFTS_PATH=temp / "drafts.jsonl",
-            UNLABELED_PATH=temp / "unlabeled.csv", DASHBOARD_URL=None,
+            UNLABELED_PATH=temp / "unlabeled.csv", DASHBOARD_URL=None, date=ReplayDate,
         ))
         self.client = resources.enter_context(TestClient(app))
 
@@ -43,6 +50,8 @@ class DialogueTests(TestCase):
                         for key in ("intent", "state"):
                             if key in step:
                                 self.assertEqual(result[key], step[key], result["reply"])
+                        if "date_confirmation_pending" in step:
+                            self.assertEqual(bool(result.get("date_confirmation_pending")), step["date_confirmation_pending"])
                         for fragment in step.get("reply_has", []):
                             self.assertIn(fragment, result["reply"])
                         for fragment in step.get("reply_lacks", []):

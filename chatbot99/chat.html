@@ -163,6 +163,7 @@
       renderCard(data.state === "mengumpulkan_data" || data.state === "menunggu_persetujuan" || data.state === "selesai" ? data.draft : null);
       if (data.ready_to_submit) setChoices([["Setuju", "setuju", true], ["Ubah", "ubah"], ["Batal", "batal"]]);
       else if (data.size_confirmation_pending) setChoices([["Ya, semua", "ya", true], ["Bagi ukuran", "tidak"], ["Batal", "batal"]]);
+      else if (data.date_confirmation_pending) setChoices([["Ya, catat tenggat", "ya", true], ["Ganti tanggal", "tidak"], ["Batal", "batal"]]);
       else if (data.can_resume) setChoices([["Lanjut isi draf", "lanjut", true], ["Batal", "batal"]]);
       else if (data.state === "mengumpulkan_data") setChoices([["Batal", "batal"]]);
       else setChoices(START_CHOICES);
