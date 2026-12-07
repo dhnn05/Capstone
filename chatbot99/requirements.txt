@@ -3,5 +3,3 @@ uvicorn
 scikit-learn
 threadpoolctl
 joblib
-pytest
-httpx

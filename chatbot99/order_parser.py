@@ -3,10 +3,11 @@
 Fungsi utama: parse_message(teks, ...) -> (data_yang_ditemukan, daftar_peringatan)
 """
 import re
-from datetime import date
+from datetime import date, timedelta
 from typing import Dict, List, Optional, Tuple
 
 import knowledge as kb
+from dialogue import DATE_KEYS, KEYS, TIME_KEYS
 from nlp import preprocess
 
 MONTHS = {
@@ -15,15 +16,39 @@ MONTHS = {
     "september": 9, "sept": 9, "sep": 9, "oktober": 10, "okt": 10, "november": 11, "nov": 11,
     "desember": 12, "des": 12,
 }
-KEYS = "nama|produk|bahan|jumlah|ukuran|tenggat|deadline|catatan"
+PICKUP_TIME = re.compile(
+    r"\b(?:pukul|jam)\s+(\d{1,2})(?:[:.](\d{2}))?(?![\d:.])\b(?:\s+(pagi|siang|sore|malam))?", re.I
+)
 SIZE_TOKEN = "xxxxl|xxxl|xxl|xl|4xl|3xl|2xl|xs|s|m|l"
+COUNT_WORDS = {
+    "satu": 1, "sebuah": 1, "sepotong": 1, "dua": 2, "tiga": 3, "empat": 4,
+    "lima": 5, "enam": 6, "tujuh": 7, "delapan": 8, "sembilan": 9, "sepuluh": 10,
+}
+UNITS_WORDS = "|".join(word for word, number in COUNT_WORDS.items() if number < 10 and word not in {"sebuah", "sepotong"})
+COUNT_TOKEN = (
+    rf"\d+(?:\.\d{{3}})*|sebelas|(?:{UNITS_WORDS})\s+belas"
+    rf"|(?:{UNITS_WORDS})\s+puluh(?:\s+(?:{UNITS_WORDS}))?|" + "|".join(COUNT_WORDS)
+)
+UNIT_TOKEN = r"pcs|pc|buah|biji|potong|lembar|helai|stel|set|pasang|unit"
+COUNT_END = rf"(?=\b|(?:{UNIT_TOKEN})\b)(?!\s+(?:belas|puluh|ratus|ribu|juta|lusin)\b)"
+SIZE_FIRST = re.compile(
+    rf"\b(?P<size>{SIZE_TOKEN})(?:\s*-?\s*nya)?\s*[:=x\-]?\s*"
+    rf"(?:(?:sebanyak|jadi)\s+)?(?P<count>{COUNT_TOKEN}){COUNT_END}"
+    rf"(?:\s*(?:{UNIT_TOKEN})\b)?",
+    re.I,
+)
+COUNT_FIRST = re.compile(
+    rf"\b(?P<count>{COUNT_TOKEN}){COUNT_END}(?:\s*(?:{UNIT_TOKEN})\b)?\s+"
+    rf"(?:(?:ukuran|ukura|ukrn|size)\s+)?(?P<size>{SIZE_TOKEN})\b",
+    re.I,
+)
 MONTH_ALT = "|".join(sorted(MONTHS, key=len, reverse=True))
 FIELD_END = rf"(?=\s+\b(?:{KEYS})\s*[:=]|[\n;]|$)"
 ALL_FIELDS = re.compile(rf"\b(?:{KEYS})\s*[:=]\s*(.+?){FIELD_END}", re.I)
 WEEKDAYS = ("senin", "selasa", "rabu", "kamis", "jumat", "sabtu", "minggu")
 UNFORMATTED_NAME = re.compile(
     r"\b(?:nama(?:nya)?\s+(?:saya|aku|kami|pemesan)(?:\s+adalah)?(?:\s*[:=]\s*|\s+)|atas nama\s+|a\.n\.?(?:\s+|:\s*))"
-    r"([^\n,;]+?)(?=\s+(?:(?:dan|dengan|lalu|kemudian)\s+)?(?:jumlah|ukuran|tenggat|deadline|mau|ingin)\b|[\n,;]|$)",
+    r"([^\n,;]+?)(?=\s+(?:(?:dan|dengan|lalu|kemudian)\s+)?(?:jumlah|ukuran|pickup|tenggat|deadline|mau|ingin)\b|[\n,;]|$)",
     re.I,
 )
 
@@ -85,8 +110,12 @@ def specified_weekday(text: str) -> Optional[str]:
 
 
 def propose_partial_date(text: str, today: date) -> Tuple[Optional[str], Optional[str]]:
-    """Baca tanggal tanpa bulan sebagai usulan yang perlu dikonfirmasi pelanggan."""
+    """Baca tanggal relatif atau tanpa bulan untuk dikonfirmasi pelanggan."""
     norm = preprocess(text.replace("'", ""))
+    relative = re.search(r"\b(hari ini|besok|lusa)\b", norm)
+    if relative:
+        offset = {"hari ini": 0, "besok": 1, "lusa": 2}[relative[1]]
+        return (today + timedelta(days=offset)).strftime("%Y%m%d"), None
     m = re.search(r"\btanggal\s+(\d{1,2})(?:\s+(?:ya|kak|admin|ini|saja))*$", norm)
     if not m:
         return None, None
@@ -105,23 +134,45 @@ def propose_partial_date(text: str, today: date) -> Tuple[Optional[str], Optiona
     return None, "Sebutkan tanggal, bulan, dan tahun supaya saya bisa cek tanggal yang kamu maksud."
 
 
-def parse_sizes(text: str) -> Dict[str, int]:
-    line = field(text, "ukuran")
-    src = line or text
-    first = rf"\b({SIZE_TOKEN})(?:\s*-?\s*nya)?\s*[=:x\-]?\s*(\d+)\b"
-    reverse = rf"\b(\d+)\s*(?:pcs|pc|buah|biji)?\s*(?:ukuran|size)?\s*\b({SIZE_TOKEN})\b"
-    found = re.findall(first, src, re.I)
-    reverse_pairs = re.findall(reverse, src, re.I)
-    if len(reverse_pairs) >= 2 and re.match(rf"^\s*(?:ukuran\s+)?\d+\s+(?:ukuran\s+)?(?:{SIZE_TOKEN})\b", src, re.I):
-        found = [(s, n) for n, s in reverse_pairs]
-    if not found:
-        if line or len(reverse_pairs) >= 2:
-            found = [(s, n) for n, s in reverse_pairs]
+def count_value(count: str) -> int:
+    if count[0].isdigit():
+        return int(count.replace(".", ""))
+    word, *tail = count.lower().split()
+    if word == "sebelas":
+        return 11
+    value = COUNT_WORDS[word]
+    if not tail:
+        return value
+    if tail[0] == "belas":
+        return 10 + value
+    return 10 * value + (COUNT_WORDS[tail[1]] if len(tail) > 1 else 0)
+
+
+def extract_size_counts(text: str) -> Tuple[Dict[str, int], str]:
+    """Kembalikan pembagian ukuran dan teks yang masih bisa memuat total terpisah."""
+    forward = list(SIZE_FIRST.finditer(text))
+    reverse = list(COUNT_FIRST.finditer(text))
+    # Pada pola "5 S 3 XL 2 M", angka di depan ukuran pertama menandai formatnya.
+    if len(reverse) >= 2 and re.match(rf"^\s*(?:ukuran\s+)?(?:{COUNT_TOKEN})\s+(?:{SIZE_TOKEN})\b", text, re.I):
+        matches = reverse
+    else:
+        matches = forward + [
+            m for m in reverse if not any(m.start() < other.end() and other.start() < m.end() for other in forward)
+        ]
+        matches.sort(key=lambda m: m.start())
     sizes: Dict[str, int] = {}
-    for s, n in found:
-        key = kb.normalize_size(s)
-        sizes[key] = sizes.get(key, 0) + int(n)
-    return sizes
+    remaining, end = [], 0
+    for match in matches:
+        size = kb.normalize_size(match["size"])
+        sizes[size] = sizes.get(size, 0) + count_value(match["count"])
+        remaining.append(text[end:match.start()])
+        end = match.end()
+    remaining.append(text[end:])
+    return sizes, " ".join(remaining)
+
+
+def parse_sizes(text: str) -> Dict[str, int]:
+    return extract_size_counts(field(text, "ukuran") or text)[0]
 
 
 def tidak_tahu(text: str) -> bool:
@@ -137,7 +188,7 @@ def parse_single_size(text: str, asking: Optional[str] = None) -> Optional[str]:
     low = text.lower().strip()
     if "?" in low or "berapa" in low:
         return None
-    m = re.search(r"\b(?:ukuran|size|semua(?:nya)?|seluruhnya)\b\s*[:=]?\s*(%s)\b" % SIZE_TOKEN, low)
+    m = re.search(r"\b(?:ukuran|ukura|ukrn|size|semua(?:nya)?|seluruhnya)\b\s*[:=]?\s*(%s)\b" % SIZE_TOKEN, low)
     if not m:
         m = re.search(r"(?:%s)\s+(?:(?:ukuran|size)\s+)?(%s)\b" % (kb.all_alias_pattern(), SIZE_TOKEN), low)
     if not m and asking == "sizes":
@@ -146,20 +197,23 @@ def parse_single_size(text: str, asking: Optional[str] = None) -> Optional[str]:
 
 
 def parse_quantity(text: str) -> Optional[int]:
-    val = field(text, "jumlah")
-    if val:
-        m = re.search(r"\d[\d.]*", val)
-        if m:
-            return int(m.group(0).replace(".", ""))
-    m = re.search(r"\b(?:jumlah(?:nya)?|total(?:nya)?)\s+(?:(?:jadi|menjadi|ke)\s+)?(\d[\d.]*)\b", text, re.I)
-    if m:
-        return int(m.group(1).replace(".", ""))
-    m = re.search(r"\b(\d[\d.]*)\s*(?:pcs|pc|buah|biji|potong|lembar|helai|stel|set|pasang|unit)\b", text, re.I)
-    if m:
-        return int(m.group(1).replace(".", ""))
-    m = re.search(r"\b(\d[\d.]*)\s*(?:pcs\s+|buah\s+|biji\s+)?(?:%s)" % kb.all_alias_pattern(), text, re.I)
-    if m:
-        return int(m.group(1).replace(".", ""))
+    total = re.search(
+        rf"\b(?:jumlah(?:nya)?|total(?:nya)?)\s*[:=]?\s*(?:(?:jadi|menjadi|ke)\s+)?({COUNT_TOKEN}){COUNT_END}",
+        text, re.I,
+    )
+    if total:
+        return count_value(total[1])
+    amount = re.search(rf"\b({COUNT_TOKEN})\s*(?:{UNIT_TOKEN})\b", text, re.I)
+    if amount:
+        return count_value(amount[1])
+    product_amount = re.search(rf"\b({COUNT_TOKEN})\s+(?:{kb.all_alias_pattern()})", text, re.I)
+    if product_amount:
+        return count_value(product_amount[1])
+    product_amount = re.search(
+        rf"(?:{kb.all_alias_pattern()})\s+({COUNT_TOKEN}){COUNT_END}(?:\s+(?:kak|ya))*\s*$", text, re.I,
+    )
+    if product_amount:
+        return count_value(product_amount[1])
     return None
 
 
@@ -208,14 +262,18 @@ def parse_message(text: str, current_product: Optional[str] = None, asking: Opti
     free_text = UNFORMATTED_NAME.sub(" ", ALL_FIELDS.sub(" ", text))
 
     # produk
-    prod_text = field(text, "produk") or free_text
+    product_field = field(text, "produk")
+    prod_text = product_field or free_text
     product, others = kb.find_product(prod_text)
     if product is None and prod_text != free_text:
         product, others = kb.find_product(free_text)
     if product:
         found["product_code"] = product["code"]
         if others:
-            warnings.append("Satu pesanan untuk satu produk dulu. Saya catat %s, dan %s bisa dipesan terpisah." % (product["name"], ", ".join(others)))
+            warnings.append(
+                f"Saya catat {product['name']} di baris ini. Untuk {', '.join(others)}, "
+                "gunakan ‘tambah produk’ diikuti nama dan rincian produknya agar jumlah dan ukuran tercatat di baris yang tepat."
+            )
     active = product or kb.get_product(current_product)
 
     # bahan
@@ -242,21 +300,31 @@ def parse_message(text: str, current_product: Optional[str] = None, asking: Opti
 
     # jumlah, ukuran, ukuran custom
     qty_field = field(text, "jumlah")
-    q = parse_quantity(f"Jumlah: {qty_field}" if qty_field else free_text)
-    if q is None and asking == "quantity" and re.fullmatch(r"\s*\d[\d.]*\s*(pcs|pc|buah)?\s*", text.lower()):
-        q = int(re.search(r"\d[\d.]*", text).group(0).replace(".", ""))
-    if q is not None and q > 0:
-        found["quantity"] = q
+    quantity_text = free_text
     if active is None or active["size_mode"] == "chart":
         size_field = field(text, "ukuran")
-        size_text = f"Ukuran: {size_field}" if size_field else free_text
-        sizes = parse_sizes(size_text)
+        sizes, rest = extract_size_counts(size_field or free_text)
+        if not size_field:
+            quantity_text = rest
         if sizes:
             found["sizes"] = sizes
         else:
-            one = parse_single_size(size_text, asking)
+            one = parse_single_size(f"Ukuran: {size_field}" if size_field else free_text, asking)
             if one:
                 found["single_size"] = one
+    q = parse_quantity(f"Jumlah: {qty_field}" if qty_field else quantity_text)
+    if q is None and product_field:
+        q = parse_quantity(product_field)
+    if q is None and asking == "quantity":
+        bare_count = re.fullmatch(rf"\s*({COUNT_TOKEN})\s*(?:{UNIT_TOKEN})?\s*", text, re.I)
+        if bare_count:
+            q = count_value(bare_count[1])
+    if q is not None and q > 0:
+        has_separate_total = qty_field or re.search(r"\b(?:jumlah\w*|total\w*)\b", quantity_text, re.I)
+        if found.get("single_size") and not has_separate_total:
+            found["sizes"] = {found.pop("single_size"): q}
+        else:
+            found["quantity"] = q
     if active and active["size_mode"] == "custom":
         spec = parse_custom_spec(field(text, "ukuran") or free_text)
         if spec:
@@ -265,16 +333,43 @@ def parse_message(text: str, current_product: Optional[str] = None, asking: Opti
                 warnings.append("Ukuran tidak biasa, admin akan memeriksa kembali.")
 
     # tenggat
-    dl, warn = parse_date(field(text, "tenggat", "deadline") or free_text, today)
+    date_field = field(text, DATE_KEYS)
+    dl, warn = parse_date(date_field or free_text, today)
+    if not (dl or warn) and (asking == "deadline" or date_field or re.search(r"\b(?:tenggat|deadline|pickup|pick up|ambil|diambil|kirim|dikirim|dibutuhkan)\b", free_text, re.I)):
+        # Hari relatif disebut sebagai detail pesanan, misalnya "dikirim lusa".
+        if re.search(r"\b(?:hari ini|besok|lusa)\b", preprocess(date_field or free_text)):
+            dl, warn = propose_partial_date(date_field or free_text, today or date.today())
     if dl:
         found["deadline"] = dl
     if warn:
         warnings.append(warn)
+    elif date_field and not dl:
+        warnings.append("Tulis tanggal pengambilan lengkap, misalnya 20 Desember 2099.")
+
+    time_field = field(text, TIME_KEYS)
+    time_source = date_field or free_text
+    time_input = "jam " + re.sub(r"\s+wib$", "", time_field, flags=re.I) if time_field else time_source
+    pickup_time = PICKUP_TIME.fullmatch(time_input) if time_field else PICKUP_TIME.search(time_input)
+    if time_field and preprocess(time_field) in {"belum tahu", "belum pasti", "hapus"}:
+        found["pickup_time"] = None
+    elif time_field or dl or (asking == "deadline" and pickup_time):
+        if pickup_time:
+            hour, minute = int(pickup_time[1]), int(pickup_time[2] or 0)
+            period = (pickup_time[3] or "").lower()
+            if 0 < hour < 12 and period in {"siang", "sore", "malam"}:
+                hour += 12
+            if hour < 24 and minute < 60 and not re.search(r"\bwit(?:a)?\b", time_input, re.I):
+                found["pickup_time"] = f"{hour:02}:{minute:02}"
+        if "pickup_time" not in found and (time_field or re.search(r"\b(?:jam|pukul)\s+\d", time_source)):
+            warnings.append("Jam pengambilan belum dicatat. Pakai format 24 jam WIB, misalnya ‘jam pickup: 15:30’.")
 
     # catatan dan nama
     note = field(text, "catatan")
     if note:
         found["notes"] = note
+    color = field(text, "warna")
+    if color:
+        found["color_name"] = color
     name = parse_name(text)
     if name:
         found["customer_name"] = name

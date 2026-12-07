@@ -1,127 +1,43 @@
-# Chatbot Pemesanan Konveksi 99
+# Konveksi 99 — Dashboard pembeli dan admin
 
-Chatbot lokal untuk menjawab pertanyaan katalog, membantu pelanggan membuat draf, dan menyerahkannya ke admin setelah pelanggan menyetujui ringkasan. Model dan katalog berjalan di komputer yang menjalankan FastAPI, tanpa API key.
+Pembeli dapat mengisi beberapa produk custom dalam satu pesanan. Saat memilih **Setuju dan kirim ke admin**, server menyimpan semua produk dan ringkasan, lalu memberikan satu kode pesanan. Setelah itu, tombol **Lanjut ke WhatsApp admin** membuka chat ke **+62 818-0425-9638** dengan kode dan ringkasan lengkap yang sudah terisi. Pembeli menekan **Kirim** di WhatsApp.
 
-## Cara menjalankan
+## Menjalankan demo lokal
 
-Ekstrak ZIP ke folder baru, lalu buka terminal di folder `chatbot99` yang berisi `app.py`. Gunakan Python 3.10 atau lebih baru.
+Ekstrak ZIP dan buka terminal di folder `konveksi99-dashboards`. Gunakan Python 3.10 atau lebih baru. Instal dependensi sekali dengan perintah berikut.
 
-```bash
-python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# macOS atau Linux, pilih perintah ini sebagai gantinya
-# source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m uvicorn app:app
+```powershell
+py -m pip install -r requirements.txt
 ```
 
-Di Windows, jika PowerShell memblokir aktivasi, jalankan dua perintah terakhir dengan `.venv\Scripts\python.exe` sebagai pengganti `python`.
+Di Windows, jalankan **Mulai_Dashboard.cmd**. Dari terminal, gunakan `python dashboard.py` dari environment yang berisi dependensi. Startup pertama melatih model dari data yang ada di dalam paket. Tunggu sampai terminal menampilkan **Application startup complete**.
 
-Buka [halaman chat](http://localhost:8000), [dokumentasi API](http://localhost:8000/docs), atau [daftar draf](http://localhost:8000/drafts). Model intent dilatih otomatis saat aplikasi pertama kali membutuhkannya. Untuk menyiapkannya sebelum demo, jalankan `python train.py`.
+| Halaman | Alamat lokal |
+| --- | --- |
+| Dashboard pembeli | http://127.0.0.1:8000/ |
+| Dashboard admin | http://127.0.0.1:8000/admin |
+| Dokumentasi API | http://127.0.0.1:8000/docs |
 
-## Coba alur ini
+Kata sandi demo dibuat otomatis dan ditampilkan di terminal setiap kali server dijalankan. Untuk menggunakan kata sandi pilihan sendiri, atur variabel lingkungan `KONVEKSI99_ADMIN_PASSWORD` sebelum menyalakan server. Jika port 8000 sudah dipakai, jalankan `python dashboard.py --port 8001` dan buka alamat dengan port 8001.
 
-| Pesan | Hasil yang diharapkan |
-|---|---|
-| Mau pesan kaos kak | Bot membuka draf kaos. |
-| Kalau 24 pcs harganya berapa? | Bot menjelaskan kebijakan harga. Angka 24 dipakai sebagai konteks pertanyaan. |
-| Kalau jersey bahannya apa aja? | Bot menampilkan bahan jersey dan mempertahankan draf kaos. |
-| Lanjut | Bot kembali ke draf kaos. |
-| Catat Combed 1 kaos S ya, DP berapa? | Bot mencatat 1 kaos Combed ukuran S dan menjawab pertanyaan DP. |
-| Masukkan tenggat dan nama, lalu balas `setuju` | Bot menyimpan draf yang sudah ditinjau. |
+## Mencoba alur pesanan
 
-Untuk satu ukuran dengan jumlah draf lebih dari satu, bot bisa meminta konfirmasi. Tulis `semuanya M` jika seluruh pesanan berukuran M atau `S 5, M 7` untuk membagi ukuran. Bot juga membaca format seperti `S5` atau `S nya 5 dan XL nya 3` serta bisa melengkapi ukuran bertahap saat total pesanan sudah diketahui. Pisahkan kalimat tanya dan instruksi draf dengan tanda baca untuk membantu bot memahami pesan campuran.
+1. Dari dashboard pembeli, ketik **mau pesan 30 kaos dan 20 ID Card**. Lengkapi kaos dengan **cotton combed** dan **S 10, M 20**, lalu isi ukuran ID Card dengan **8,6 x 5,4 cm**. Untuk menambah produk satu per satu, pilih **Tambah produk** atau ketik **tambah produk lanyard 15 pcs**.
+2. Pilih tanggal pengambilan dan isi nama pemesan. Jam WIB bisa diisi jika sudah tahu. Nama dan jadwal berlaku untuk semua produk dalam pesanan tersebut. Bahan, jumlah, ukuran, warna, dan catatan dicatat per produk.
+3. Periksa ringkasan. Untuk mengoreksi, misalnya ketik **ubah produk 1** lalu **warna: navy**. Ketik **hapus produk 2** untuk mengeluarkan satu produk. Pilih **Setuju dan kirim ke admin** ketika semua detail sesuai.
+4. Masuk sebagai admin dan buka kode pesanan yang sama. Detail pesanan menampilkan semua produk. Bagian **Ringkasan untuk WhatsApp** memuat teks yang sama dengan ringkasan pembeli.
+5. Kembali ke pembeli dan pilih **Lanjut ke WhatsApp admin**. Kode pesanan dan ringkasan sudah terisi. Desain, harga akhir, DP, pelunasan, dan konfirmasi jadwal dilanjutkan dengan admin. Perubahan status dari admin tampil di dashboard pembeli.
 
-Untuk usulan pengiriman seperti `bisa kirim hari Minggu tanggal 29`, bot menyebut tanggal lengkap dan meminta konfirmasi sebelum mencatat tenggat. Jadwal produksi dan pengiriman dikonfirmasi admin. Nama bisa ditulis seperti `nama saya Raka` dan tanggal lengkap seperti `29 November 2026`.
+Pembeli juga bisa memilih **Kirim desain** atau **Pembayaran** sejak awal untuk berkonsultasi. Begitu pesanan disetujui, kedua tautan menyertakan kode dan ringkasan pesanan yang sama.
 
-## Katalog dan kebijakan toko
+## Sambungan antardashboard
 
-Edit `data/products.json`, lalu restart server. Produk, bahan, ukuran, DP, alur desain, dan ketentuan pengiriman berasal dari data awal Konveksi 99. Harga per pesanan dikonfirmasi admin.
+| Endpoint | Fungsi |
+| --- | --- |
+| `POST /chat` | Menerima `session_id` dan `text`. `draft.items` berisi semua produk. Saat siap diperiksa, respons memuat `order_summary`. Konfirmasi berhasil juga mengembalikan `order_code`, `tracking_token`, `handoff.url` untuk WhatsApp, dan `handoff_links` untuk desain dan pembayaran. |
+| `GET /api/buyer/orders/{code}` | Membaca status satu pesanan dengan header `X-Order-Token` yang diterima setelah Setuju. |
+| `POST /api/admin/session` | Masuk dengan kata sandi admin dan menerima cookie sesi. |
+| `GET /api/admin/orders` | Melihat semua produk dalam tiap pesanan serta `order_summary` yang disimpan saat konfirmasi. |
+| `PATCH /api/admin/orders/{code}` | Mengubah status. Kirim status pilihan sebagai `status` dan status yang sedang terlihat sebagai `expected_status`. |
 
-| Data tambahan yang bisa diisi | Letak |
-|---|---|
-| Karakter bahan dan pemakaian yang sesuai | Tambahkan `detail` pada bahan yang sudah diverifikasi admin. |
-| Ketentuan minimal pesanan atau estimasi pengerjaan | Isi `minimum_order_note` atau `lead_time_note` di `store` atau objek produk. |
-| Pilihan terlaris yang sudah dihitung | Isi `store.sales_summary` dengan kunci kode produk seperti `KAOS` atau `all`, dan nilai yang berisi `name` serta `period`. |
-
-Topik tanpa data terverifikasi diarahkan ke admin. Tabel ukuran yang masih sementara ditandai pada jawabannya.
-
-## Training dan pengujian
-
-| File | Isi |
-|---|---|
-| `data/intents.csv` | 352 kalimat latih berlabel yang mencakup 14 intent. |
-| `data/test_cases.csv` | 64 kalimat uji intent. Data ini diperiksa terhadap data latih setelah normalisasi. |
-| `data/dialogue_cases.json` | 31 skenario percakapan yang memeriksa jawaban dan isi draf. |
-| `dialogue.py`, `engine.py` | Penanganan pertanyaan, instruksi, konteks produk, dan status draf. |
-| `order_parser.py`, `knowledge.py` | Ekstraksi detail pesanan dan jawaban berdasarkan katalog. |
-| `data/unlabeled.csv` | Sampel pesan dengan estimasi keyakinan rendah untuk ditinjau saat menemukan kesalahan klasifikasi. |
-
-```bash
-python train.py
-python evaluate.py
-python -m unittest discover -s tests -p test_dialogues.py
-python -m pytest
-```
-
-`evaluate.py` mengukur klasifikasi intent pada kalimat tunggal. Pengujian percakapan lewat API memeriksa apakah bot menjawab pertanyaan dan apakah draf berubah sesuai maksud. Saat menambah data, simpan contoh dari satu percakapan atau kelompok parafrasanya pada bagian yang sama. Tinjau label dan samarkan identitas sebelum memakai chat pelanggan. Setelah melatih ulang atau mengubah katalog, restart aplikasi.
-
-### Alternatif Google Colab
-
-1. Buka `colab_training.ipynb` di [Google Colab](https://colab.research.google.com).
-2. Jalankan `python -m pip show scikit-learn` di komputer lokal dan masukkan versinya ke variabel `SKLEARN_VERSION` pada sel kode pertama.
-3. Jalankan sel notebook berurutan. Saat diminta, unggah `nlp.py`, `train.py`, `data/intents.csv`, dan `data/test_cases.csv` dari proyek versi ini.
-4. Salin hasil `model.joblib` ke folder proyek dan restart server. Aplikasi membuat ulang model bila versi scikit-learn atau isi data latih tidak cocok.
-
-## Kontrak API
-
-Request `POST /chat`:
-```json
-{ "session_id": "u1", "text": "mau pesan kaos" }
-```
-Response:
-```json
-{
-  "reply": "teks balasan bot",
-  "intent": "buat_pesanan",
-  "state": "mengumpulkan_data",
-  "confidence": 1.0,
-  "draft": {
-    "customer_name": null,
-    "deadline": null,
-    "items": [{
-      "product_code": "KAOS", "material_code": null, "color_name": null, "quantity": null,
-      "size_mode": "chart", "size_chart_id": "KAOS", "sizes": null, "custom_spec": null,
-      "notes": null, "unit_price_estimate": null
-    }],
-    "total_estimate": null
-  },
-  "missing_fields": ["material_code", "sizes", "deadline", "customer_name"],
-  "warnings": [],
-  "ready_to_submit": false
-}
-```
-- `state`: `null`, `mengumpulkan_data`, `menunggu_persetujuan`, atau `selesai`.
-- Tanggal memakai format `yyyymmdd` (string), contoh `20261220`.
-- `size_mode`: `chart` (jumlah per ukuran di `sizes`), `custom` (ID card, di `custom_spec`), `none` (lanyard).
-- Saat pelanggan menyetujui, respons memuat `order_code`.
-- `can_resume` muncul setelah FAQ ketika draf siap dilanjutkan. `size_confirmation_pending` dan `date_confirmation_pending` menandai konfirmasi ukuran atau tenggat.
-- `intent` untuk pesan campuran yang mengisi draf adalah `buat_pesanan`. Jawaban FAQ ikut disampaikan di `reply`.
-
-## Menghubungkan ke dashboard
-
-Draf selalu disimpan ke `data/drafts.jsonl`. Jika dashboard sudah punya endpoint, atur
-environment variable `DASHBOARD_URL` (alamat `POST`), maka draf juga dikirim ke sana.
-Kegagalan kirim tidak menghapus draf.
-
-```bash
-# Windows (PowerShell):  $env:DASHBOARD_URL="http://localhost:9000/api/orders/draft"
-# Mac/Linux:             export DASHBOARD_URL="http://localhost:9000/api/orders/draft"
-```
-
-## Penggunaan versi ini
-
-- Draf berisi satu jenis produk. Buat draf terpisah untuk jenis produk lain.
-- Harga, penagihan DP, dan persetujuan produksi dikelola admin.
-- Aplikasi berjalan melalui web lokal. Sesi aktif ada di memori proses. Draf yang sudah disetujui tersimpan di `data/drafts.jsonl`.
+Database demo ada di `data/orders.sqlite3` dan bertahan saat server dimulai ulang. Chat aktif disimpan di memori. Ringkasan pesanan terakhir dan token pelacakan bertahan saat tab pembeli dimuat ulang. Tombol **Chat baru** memulai sesi pembeli baru. Server demo berjalan di laptop dengan akses lokal secara bawaan. Integrasi dengan backend dan akun admin website produksi masih perlu dilakukan oleh tim FS.

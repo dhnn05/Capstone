@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Admin | Konveksi 99</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <script defer src="/assets/common.js"></script>
+  <script defer src="/assets/admin.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">99</span> Konveksi 99</a>
+      <nav aria-label="Dashboard"><a href="/">Pembeli</a><a href="/admin" aria-current="page">Admin</a></nav>
+    </div>
+  </header>
+  <main>
+    <header class="page-heading">
+      <div>
+        <h1>Dashboard admin</h1>
+        <p class="subtitle">Lihat pesanan dari chatbot dan perbarui status setelah berkoordinasi dengan pembeli.</p>
+      </div>
+      <button type="button" id="logout" hidden>Keluar</button>
+    </header>
+    <section class="panel pad login" id="login-panel" aria-labelledby="login-heading" hidden>
+      <h2 id="login-heading">Masuk sebagai admin</h2>
+      <form id="login-form">
+        <label for="login-password">Kata sandi admin</label>
+        <input type="password" id="login-password" autocomplete="current-password" maxlength="512" required>
+        <button type="submit" class="primary" id="login-submit">Masuk</button>
+        <p class="error" id="login-error" role="alert" hidden></p>
+      </form>
+    </section>
+    <p class="muted" id="boot-message" role="status">Memuat dashboard…</p>
+    <div class="layout admin-layout" id="admin-panel" hidden>
+      <section class="panel" aria-labelledby="orders-heading">
+        <div class="block-heading">
+          <h2 id="orders-heading">Daftar pesanan</h2>
+        </div>
+        <div class="filters">
+          <div class="grow">
+            <label for="search">Cari pesanan</label>
+            <input id="search" type="search" placeholder="Kode, nama, atau produk">
+          </div>
+          <div>
+            <label for="status-filter">Status</label>
+            <select id="status-filter"><option value="">Semua status</option></select>
+          </div>
+          <button type="button" id="refresh">Segarkan</button>
+        </div>
+        <div class="table-scroll" role="region" aria-label="Tabel pesanan" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Kode pesanan</th><th scope="col">Pembeli</th><th scope="col">Produk</th><th scope="col">Status</th></tr></thead>
+            <tbody id="order-rows"></tbody>
+          </table>
+        </div>
+        <p class="muted small" id="order-count" role="status"></p>
+        <p class="error" id="list-error" role="alert" hidden></p>
+      </section>
+      <aside class="panel pad" id="detail-panel" aria-labelledby="details-heading">
+        <h2 id="details-heading">Detail pesanan</h2>
+        <p class="muted small" id="detail-empty">Pilih kode pesanan untuk meninjau detailnya.</p>
+        <div id="detail-body" hidden>
+          <code id="order-code"></code>
+          <span class="pill" id="current-status"></span>
+          <dl id="detail-fields"></dl>
+          <details id="saved-summary" class="saved-summary" hidden>
+            <summary>Ringkasan untuk WhatsApp</summary>
+            <p id="saved-summary-text"></p>
+          </details>
+          <form id="status-form">
+            <label for="edit-status">Perbarui status</label>
+            <select id="edit-status" required></select>
+            <button type="submit" id="save-status" class="primary">Simpan status</button>
+            <p class="status" id="status-message" role="status"></p>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

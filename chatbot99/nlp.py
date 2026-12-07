@@ -10,6 +10,7 @@ SLANG = {
     "aj": "saja", "aja": "saja", "sy": "saya", "gw": "saya", "gue": "saya", "aku": "saya",
     "ukrn": "ukuran", "sz": "size", "bhn": "bahan", "kain": "bahan", "pesenan": "pesanan",
     "belim": "belum", "tau": "tahu", "disini": "di sini", "tgl": "tanggal",
+    "tabya": "tanya", "ukura": "ukuran", "carae": "cara",
 }
 
 

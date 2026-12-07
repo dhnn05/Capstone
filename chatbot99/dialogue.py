@@ -4,6 +4,10 @@ import re
 
 from nlp import preprocess
 
+DATE_KEYS = r"tanggal pickup|tanggal ambil|pickup|tenggat|deadline"
+TIME_KEYS = r"jam pickup|jam ambil|jam pengambilan"
+KEYS = rf"nama|produk|bahan|jumlah|ukuran|warna|catatan|{TIME_KEYS}|{DATE_KEYS}"
+
 
 _ORDER_START = re.compile(
     r"^(?:(?:halo|hai|ok|oke|baik|sip|kak|admin|saya)\s+)*(?:mau\s+|ingin\s+|pengen\s+)?"
@@ -11,8 +15,20 @@ _ORDER_START = re.compile(
 )
 _UPDATE = re.compile(
     r"^(?:(?:kak|admin|tolong|saya|mau|ingin)\s+)*"
-    r"(?:catat|ubah|ganti|koreksi|revisi|edit|pilih|pakai|pake|pakaiin|ambil)\b"
+    r"(?:catat|ubah|ganti|koreksi|revisi|edit|pilih|pakai|pake|pakaiin|ambil|tambah(?:kan|an)?)\b"
 )
+CONSULT_FIRST = re.compile(
+    r"^(?:(?:halo|hai|kak|admin|saya|oke|ok)\s+)*(?:(?:mau|ingin|boleh)\s+)?"
+    r"(?:tanya(?: tanya)?|bertanya)(?:\s+(?:dulu|kak|admin|ya|saja))*$"
+)
+_ADD_INSTRUCTION = re.compile(
+    r"^(?:(?:dan|kak|admin|tolong|saya|mau|ingin|sekalian)\s+)*(?:tambah(?:kan|an)?|ada tambahan)\b"
+)
+_ADD_INQUIRY = re.compile(
+    r"^(?:(?:dan|kak|admin)\s+)*(?:kalau|kalo|jika|boleh|bisa|apa bisa|apakah bisa)"
+    r"\s+(?:(?:saya|mau|boleh|bisa)\s+)*tambah(?:kan|an)?\b"
+)
+_ADD_DENIAL = re.compile(r"\b(?:tidak|jangan|belum)\s+(?:(?:jadi|mau|ingin)\s+)?tambah(?:kan|an)?\b")
 _QUESTION = re.compile(
     r"\b(?:apa|apakah|berapa|kapan|bagaimana|mana|kenapa|mengapa|adakah|bisakah|bedanya|atau|vs|versus)\b"
     r"|\b(?:bisa|boleh)\s+(?:langsung\s+)?(?:pesan|order|buat|bikin|kirim|dikirim|bayar|custom|selesai|jadi|diambil|lihat)\b"
@@ -23,7 +39,7 @@ _QUESTION = re.compile(
 )
 _CONDITIONAL = re.compile(r"^(?:(?:kak|admin)\s+)*(?:kalau|kalo|jika|misal(?:nya)?|andaikan|selain)\b")
 _NEGATIVE_ORDER = re.compile(
-    r"\b(?:belum|tidak|jangan)\s+(?:(?:jadi|mau|ingin)\s+)?(?:pesan|order|catat|ganti|ubah|pakai)\b"
+    r"\b(?:belum|tidak|jangan)\s+(?:(?:jadi|mau|ingin)\s+)?(?:pesan|order|catat|ganti|ubah|pakai|tambah(?:kan|an)?)\b"
 )
 _SOCIAL = re.compile(
     r"^(?:(?:halo|hai|selamat (?:pagi|siang|sore|malam)|terima kasih|makasih|terimakasih|"
@@ -36,7 +52,7 @@ MATERIAL_CHOICE = re.compile(r"^(?:(?:kemudian|lalu|terus)\s+)?(?:(?:saya|kak)\s
 _CLAUSE_START = (
     r"(?:dp|harga(?:nya)?|biaya(?:nya)?|ongkir|bahan(?:nya)?|ukuran(?:nya)?|size|"
     r"minimal|minimum|berapa|gimana|bagaimana|kapan|apa(?:kah)?|ada|selain|"
-    r"(?:(?:tolong|mau|ingin)\s+)?(?:catat|ubah|ganti|koreksi|pilih|pakai|pesan|order)|"
+    r"(?:(?:tolong|mau|ingin)\s+)?(?:catat|ubah|ganti|koreksi|pilih|pakai|pesan|order|tambah(?:kan)?)|"
     r"(?:(?:kemudian|lalu|terus)\s+)?(?:mau|ingin)\s+bahan)\b"
 )
 _MIXED_BOUNDARY = re.compile(
@@ -50,7 +66,7 @@ _FAQ_HINTS = [
     ("tanya_minimum", r"\b(?:moq|minimal (?:order|pesan|pemesanan|jumlah|berapa|bikin|pcs)|minimum|paling sedikit|(?:pesan|bikin|order|buat) satuan)\b"),
     ("tanya_pengerjaan", r"\b(?:lead time|pengerjaan\w*|berapa lama|lama (?:produksi|jadinya)|(?:kapan|bisa) (?:jadi|selesai|ready)|estimasi (?:jadi|produksi))\b"),
     ("tanya_desain", r"\b(?:desain|design|logo|mockup|format file|acc)\b"),
-    ("tanya_pengiriman", r"\b(?:ongkir|pengiriman|dikirim|kirim|ekspedisi|kurir|diambil|ambil sendiri|antar)\b"),
+    ("tanya_pengiriman", r"\b(?:ongkir|pengiriman|dikirim|kirim|ekspedisi|kurir|diambil|ambil sendiri|pickup|pick up|antar)\b"),
     ("tanya_dp", r"\b(?:dp|uang muka|bayar muka|down payment|pelunasan|lunas|pembayaran|bayar)\b"),
     ("tanya_harga", r"\b(?:harga\w*|biaya\w*|tarif|rupiah|penawaran|mahal\w*|murah\w*|termahal|termurah)\b"),
     ("tanya_rekomendasi", r"\b(?:(?:di)?rekomendasi\w*|saran|disarankan|cocok|nyaman\w*|bagusan|terbaik|bagusnya|bedanya|perbedaan|bandingkan|vs|versus)\b"),
@@ -61,6 +77,9 @@ _FAQ_HINTS = [
     ("tanya_harga", r"\b(?:bujet|budget|anggaran)\b"),
 ]
 _FAQ_HINTS = [(label, re.compile(pattern)) for label, pattern in _FAQ_HINTS]
+_ADMIN_CONTACT = re.compile(r"\b(?:hubungi|kontak|chat|whatsapp|wa|nomor|link)\b.{0,20}\badmin\b|\blangsung\s+ke\s+admin\b")
+_DESIGN_CONTACT = re.compile(r"\b(?:desain\w*|design|logo|mockup|format file|file desain)\b")
+_PAYMENT_CONTACT = re.compile(r"\b(?:bayar\w*|pembayaran\w*|dp|uang muka|pelunasan|transfer|rekening|qris)\b")
 
 
 def order_instruction(text: str) -> bool:
@@ -78,6 +97,32 @@ def noncommittal(text: str) -> bool:
     return bool(_CONDITIONAL.search(norm) or _NEGATIVE_ORDER.search(norm))
 
 
+def size_add_instruction(text: str) -> bool:
+    norm = preprocess(text)
+    return bool(_ADD_INSTRUCTION.match(norm) and not re.search(r"\b(?:tidak|jangan|belum|bisa|boleh)\b", norm)
+                and not question_topic(text)[0])
+
+
+def size_add_inquiry(text: str) -> bool:
+    norm = preprocess(text)
+    return bool(_ADD_INQUIRY.match(norm) and not _ADD_DENIAL.search(norm))
+
+
+def size_add_denial(text: str) -> bool:
+    return bool(_ADD_DENIAL.search(preprocess(text)))
+
+
+def draft_total_question(text: str) -> bool:
+    norm = preprocess(text)
+    if re.search(r"\b(?:harga\w*|biaya\w*|rupiah|dp|bayar|ongkir)\b", norm):
+        return False
+    return bool(
+        re.search(r"\b(?:kenapa|mengapa|kok|bukannya|harusnya)\b", norm)
+        and re.search(r"\b(?:jumlah\w*|total\w*)\b", norm)
+        or re.search(r"\b(?:berapa\s+(?:jumlah|total)\w*|(?:jumlah|total)\w*\s+(?:pesanan\w*\s+)?berapa)\b", norm)
+    )
+
+
 def social_message(text: str) -> bool:
     norm = preprocess(text)
     return bool(_SOCIAL.fullmatch(norm) or WELL_BEING.fullmatch(norm))
@@ -86,7 +131,7 @@ def social_message(text: str) -> bool:
 def question_topic(text: str) -> tuple[bool, str | None]:
     norm = preprocess(text)
     # Nama, catatan, dan kolom eksplisit bisa memuat kata yang lazim muncul di FAQ.
-    if re.match(r"^(?:nama|atas nama|catatan)\s*[:=]", text.strip(), re.I):
+    if re.match(rf"^(?:atas nama|{KEYS})\s*[:=]", text.strip(), re.I):
         return False, None
     # Pilihan bahan eksplisit bisa mengandung salah ketik, misalnya "mau bahan kapan".
     # Tetap tangkap detail lain dan minta pelanggan mengonfirmasi bahan yang dimaksud.
@@ -95,12 +140,18 @@ def question_topic(text: str) -> tuple[bool, str | None]:
     direct_question = "?" in text or bool(_QUESTION.search(norm))
     if not direct_question and (order_instruction(text) or update_instruction(text)):
         return False, None
-    if not direct_question and re.match(r"^(?:nama|produk|bahan|jumlah|ukuran|tenggat|deadline|catatan)\s*[:=]", text.strip(), re.I):
-        return False, None
+    if _DESIGN_CONTACT.search(norm) and (direct_question or not noncommittal(text)):
+        return True, "tanya_desain"
+    if _PAYMENT_CONTACT.search(norm) and (direct_question or not noncommittal(text)):
+        return True, "tanya_dp"
+    if _ADMIN_CONTACT.search(norm):
+        return True, "tanya_admin"
 
     # Harga per satuan berbeda dari pertanyaan apakah toko menerima satu pcs.
     if re.match(r"^(?:harga\w*|biaya\w*|tarif)\b", norm):
         return True, "tanya_harga"
+    if re.match(r"^(?:dp|uang muka)\b", norm):
+        return True, "tanya_dp"
     if re.search(r"\b(?:cara|alur|langkah|prosedur)\s+(?:pesan|order|pemesanan|bikin)\b", norm):
         return True, "tanya_cara_order"
     if re.search(r"\b(?:jual\w*|katalog|daftar produk|produk apa)\b", norm):

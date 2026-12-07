@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pesanan Custom | Konveksi 99</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <script defer src="/assets/common.js"></script>
+  <script defer src="/assets/pembeli.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">99</span> Konveksi 99</a>
+      <nav aria-label="Dashboard"><a href="/" aria-current="page">Pembeli</a><a href="/admin">Admin</a></nav>
+    </div>
+  </header>
+  <main>
+    <header class="page-heading">
+      <div>
+        <h1>Pesan produk custom</h1>
+        <p class="subtitle">Isi detail pesanan di chat, lalu lanjutkan desain dan pembayaran dengan admin.</p>
+      </div>
+      <button type="button" id="new-chat">Chat baru</button>
+    </header>
+    <div class="layout">
+      <section class="panel" aria-labelledby="chat-heading">
+        <div class="block-heading">
+          <h2 id="chat-heading">Chat pemesanan</h2>
+          <p id="connection" class="status" role="status">Menghubungkan ke chatbot…</p>
+        </div>
+        <div id="messages" role="log" aria-label="Percakapan"></div>
+        <div class="compose">
+          <div id="actions" class="actions" aria-label="Pilihan balasan"></div>
+          <form id="date-form" hidden>
+            <div class="input-row">
+              <div class="grow"><label for="deadline-input">Tanggal pengambilan</label><input id="deadline-input" type="date" required></div>
+              <div><label for="pickup-time">Jam WIB (opsional)</label><input id="pickup-time" type="time"></div>
+              <button id="send-date" type="submit">Catat jadwal</button>
+            </div>
+          </form>
+          <form id="chat-form">
+            <label for="chat-input">Pesan kamu</label>
+            <div class="input-row">
+              <input id="chat-input" required maxlength="2500" autocomplete="off" placeholder="Contoh: mau pesan 30 kaos">
+              <button type="submit" class="primary" id="send">Kirim</button>
+            </div>
+          </form>
+          <p class="error" id="chat-error" role="alert" hidden></p>
+        </div>
+      </section>
+      <div class="stack">
+        <aside class="panel pad" aria-labelledby="draft-heading">
+          <h2 id="draft-heading">Ringkasan pesanan</h2>
+          <p id="draft-empty" class="muted small">Detail akan muncul saat kamu mulai memesan.</p>
+          <div id="draft-body" hidden>
+            <code id="order-code" hidden></code>
+            <span class="pill" id="draft-state" role="status"></span>
+            <dl id="draft-items"></dl>
+            <p id="draft-missing" class="muted" hidden></p>
+            <p id="tracking-error" class="error" role="status" hidden></p>
+          </div>
+        </aside>
+        <aside class="panel pad" aria-labelledby="handoff-heading">
+          <h2 id="handoff-heading">WhatsApp admin</h2>
+          <p class="muted small followup" id="handoff-note">Kirim file desain atau tanyakan instruksi pembayaran kepada admin.</p>
+          <div id="wa-links" class="actions">
+            <a id="wa-design" class="button whatsapp" href="https://wa.me/6281804259638" target="_blank" rel="noopener noreferrer">Kirim desain</a>
+            <a id="wa-payment" class="button" href="https://wa.me/6281804259638" target="_blank" rel="noopener noreferrer">Pembayaran</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

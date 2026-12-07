@@ -1,6 +1,0 @@
-__pycache__/
-.venv/
-model.joblib
-data/drafts.jsonl
-data/unlabeled.csv
-.pytest_cache/

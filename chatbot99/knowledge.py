@@ -109,7 +109,9 @@ def validate_sizes(product: Optional[dict], sizes: Dict[str, int]) -> Tuple[Dict
     allowed = product["allowed_sizes"]
     ok, warnings = {}, []
     for s, n in sizes.items():
-        if s in allowed:
+        if n <= 0:
+            warnings.append("Jumlah untuk ukuran %s harus lebih dari nol." % s)
+        elif s in allowed:
             ok[s] = n
         else:
             warnings.append("Ukuran %s tidak tersedia untuk %s (tersedia: %s)." % (s, product["name"], ", ".join(allowed)))
@@ -124,16 +126,16 @@ def sizes_text(sizes: Optional[Dict[str, int]]) -> str:
 FAQ_INTENTS = {
     "tanya_bahan", "tanya_ukuran", "tanya_cara_order", "tanya_dp", "tanya_harga", "tanya_rekomendasi",
     "tanya_produk", "tanya_terlaris", "tanya_minimum", "tanya_pengerjaan", "tanya_desain", "tanya_pengiriman",
+    "tanya_admin",
 }
 
 CARA_ORDER = (
     "Alur order:\n"
-    "1. Konsultasi produk dengan admin (kain, jumlah, desain, pembayaran, waktu pengerjaan).\n"
-    f"2. Bayar uang muka (DP) minimal {DEPOSIT_PERCENT}%. Harga ditetapkan setelah konsultasi.\n"
-    "3. Admin membuat nota dan order report (gambar, data ukuran, dan kain yang dipakai).\n"
-    "4. Kamu memeriksa dan menyetujui (ACC) desain.\n"
-    "5. Produksi dimulai setelah desain di-ACC.\n"
-    "6. Setelah barang jadi, pelunasan dilakukan, lalu barang diambil atau dikirim.\n"
+    "1. Isi data pesanan di chatbot dan cek ringkasannya. Setelah Setuju, kamu mendapat kode pesanan.\n"
+    "2. Hubungi admin lewat WhatsApp untuk membahas desain, harga, dan jadwal.\n"
+    f"3. Bayar uang muka (DP) minimal {DEPOSIT_PERCENT}% sesuai instruksi admin.\n"
+    "4. Admin menyiapkan desain. Kamu memeriksa dan menyetujuinya sebelum produksi.\n"
+    "5. Setelah barang jadi, lakukan pelunasan dan konfirmasi jadwal pengambilan dengan admin.\n"
     "Mau mulai? Ketik \"pesan\" dan saya bantu buat draf pesanannya."
 )
 
@@ -292,6 +294,9 @@ def faq_answer(intent: str, text: str, product_code: Optional[str] = None) -> st
     if intent == "tanya_cara_order":
         return CARA_ORDER
     if intent == "tanya_dp":
+        if re.search(r"\b(?:kenapa|mengapa|kok|alasan)\b", preprocess(text)):
+            return (f"Ketentuan Konveksi 99 menetapkan DP minimal {DEPOSIT_PERCENT}% setelah harga disepakati. "
+                    "Katalog belum menjelaskan alasan di balik persentase itu. Admin bisa menjelaskan ketentuannya saat konsultasi.")
         return DP
     if intent == "tanya_harga":
         return answer_harga(text, product_code)
@@ -311,7 +316,10 @@ def faq_answer(intent: str, text: str, product_code: Optional[str] = None) -> st
         product = f" untuk {p['name']}" if p else ""
         return f"Admin perlu mengonfirmasi {subject}{product}. Sebutkan produk, jumlah, dan kapan dibutuhkan saat konsultasi."
     if intent == "tanya_desain":
-        return STORE["design_note"] + " Untuk format file atau biaya tambahan, admin akan mengonfirmasi."
+        return ("Kamu bisa mengirim file, logo, atau referensi desain langsung ke admin lewat WhatsApp. "
+                + STORE["design_note"] + " Admin akan mengonfirmasi format file.")
+    if intent == "tanya_admin":
+        return "Gunakan tombol WhatsApp untuk berbicara langsung dengan admin Konveksi 99."
     if intent == "tanya_pengiriman":
         return STORE["shipping_note"] + " Admin bisa mengonfirmasi opsi pengiriman dan ongkir berdasarkan tujuan."
     return SAPAAN
