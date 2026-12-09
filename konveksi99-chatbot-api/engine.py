@@ -63,7 +63,7 @@ def new_session() -> dict:
     return {"state": None, "asking": None, "draft": {}, "item_index": 0, "topic_product": None,
             "faq_paused": False, "faq_topic": None, "confirm_size": None, "confirm_deadline": None,
             "confirm_addition": None, "last_order_code": None, "last_confirmation": None,
-            "response_handoff": None}
+            "response_handoff": None, "recorded_item_lists": set()}
 
 
 def get_session(sid: str) -> dict:
@@ -606,6 +606,9 @@ def handle_message(session_id: str, text: str, order_saver) -> dict:
     active = s["state"] in ACTIVE_STATES
     if not active and s["last_confirmation"] and command in YES - {"lanjut"}:
         return s["last_confirmation"]
+    if active and text in s["recorded_item_lists"]:
+        return payload(s, "Daftar produk ini sudah dicatat. Lanjutkan dari pertanyaan terakhir atau ketik ‘lanjut’. "
+                       "Untuk menambah produk serupa, ketik ‘tambah produk’ beserta rinciannya.", "buat_pesanan")
     if active and (choice := SELECT_PRODUCT.fullmatch(command)):
         return item_command(s, choice)
     addition = s["confirm_addition"]
@@ -704,7 +707,10 @@ def handle_message(session_id: str, text: str, order_saver) -> dict:
 
     parts = item_parts(details, active and s["asking"] == "product_code")
     if len(parts) > 1:
-        return collect_items(s, parts, questions, active)
+        result = collect_items(s, parts, questions, active)
+        if not size_add_instruction(details.splitlines()[0]) and not ADD_PRODUCT.match(preprocess(details)):
+            s["recorded_item_lists"].add(text)
+        return result
     found, warns = parse_message(details, product, s["asking"], today=date.today())
     explicit_update = update_instruction(details)
     start = order_instruction(details)
