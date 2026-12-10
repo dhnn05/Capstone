@@ -13,6 +13,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 import uvicorn
 
 import engine
+from order_parser import WHATSAPP_PATTERN
 
 WIB = timezone(timedelta(hours=7), name="WIB")
 bearer = HTTPBearer(auto_error=False)
@@ -47,6 +48,7 @@ class OrderSubmission(BaseModel):
     source: Literal["chatbot"]
     status: Literal["draft"]
     customer_name: str
+    customer_whatsapp: str = Field(pattern=WHATSAPP_PATTERN, description="Nomor WhatsApp pemesan dalam format +628…")
     deadline: str = Field(pattern=r"^\d{8}$", description="Tanggal target pengambilan dalam format YYYYMMDD.")
     pickup_time: str | None = Field(pattern=r"^\d{2}:\d{2}$", description="Jam pengambilan WIB jika diisi.")
     items: list[OrderItem] = Field(min_length=1)
@@ -60,6 +62,12 @@ class Handoff(BaseModel):
     url: str
 
 
+class ChatDraft(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    customer_whatsapp: str | None = Field(pattern=WHATSAPP_PATTERN, description="Nomor WhatsApp yang sudah dikumpulkan, atau null.")
+
+
 class ChatResponse(BaseModel):
     model_config = ConfigDict(extra="allow")
 
@@ -67,7 +75,7 @@ class ChatResponse(BaseModel):
     intent: str
     state: str | None
     confidence: float
-    draft: dict | None
+    draft: ChatDraft | None
     missing_fields: list[str]
     warnings: list[str]
     ready_to_submit: bool
@@ -102,7 +110,7 @@ def require_service_key(credentials: HTTPAuthorizationCredentials | None = Depen
 
 app = FastAPI(
     title="Konveksi 99 | Chatbot API",
-    version="1.0.0",
+    version="1.1.0",
     description="Backend FS meneruskan pesan dan menyimpan response.order setelah konfirmasi pembeli.",
     lifespan=lifespan,
 )

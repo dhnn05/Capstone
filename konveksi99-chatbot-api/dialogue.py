@@ -6,7 +6,8 @@ from nlp import preprocess
 
 DATE_KEYS = r"tanggal pickup|tanggal ambil|pickup|tenggat|deadline"
 TIME_KEYS = r"jam pickup|jam ambil|jam pengambilan"
-KEYS = rf"nama|produk|bahan|jumlah|ukuran|warna|catatan|{TIME_KEYS}|{DATE_KEYS}"
+WHATSAPP_KEYS = r"(?:nomor\s+|no\.?\s*)?(?:whatsapp|wa)"
+KEYS = rf"nama|produk|bahan|jumlah|ukuran|warna|catatan|{WHATSAPP_KEYS}|{TIME_KEYS}|{DATE_KEYS}"
 
 
 _ORDER_START = re.compile(
@@ -173,7 +174,7 @@ def question_topic(text: str) -> tuple[bool, str | None]:
 def message_clauses(text: str) -> list[str]:
     """Pisahkan permintaan campuran dan pertahankan bagian yang masih satu pertanyaan."""
     clauses = []
-    for sentence in re.split(r"[\r\n;]+|(?<=[?!])\s+|(?<!a\.n\.)(?<=\.)\s+(?=[A-Za-z])", text, flags=re.I):
+    for sentence in re.split(r"[\r\n;]+|(?<=[?!])\s+|(?<!a\.n\.)(?<!\bno\.)(?<=\.)\s+(?=[A-Za-z])", text, flags=re.I):
         sentence = sentence.strip(" ,")
         start = 0
         for boundary in _MIXED_BOUNDARY.finditer(sentence):

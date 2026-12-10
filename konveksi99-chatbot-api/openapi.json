@@ -3,7 +3,7 @@
   "info": {
     "title": "Konveksi 99 | Chatbot API",
     "description": "Backend FS meneruskan pesan dan menyimpan response.order setelah konfirmasi pembeli.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "paths": {
     "/health": {
@@ -71,6 +71,29 @@
   },
   "components": {
     "schemas": {
+      "ChatDraft": {
+        "properties": {
+          "customer_whatsapp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+628[0-9]{8,11}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Whatsapp",
+            "description": "Nomor WhatsApp yang sudah dikumpulkan, atau null."
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "customer_whatsapp"
+        ],
+        "title": "ChatDraft"
+      },
       "ChatMessage": {
         "properties": {
           "session_id": {
@@ -121,14 +144,12 @@
           "draft": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/ChatDraft"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Draft"
+            ]
           },
           "missing_fields": {
             "items": {
@@ -386,6 +407,12 @@
             "type": "string",
             "title": "Customer Name"
           },
+          "customer_whatsapp": {
+            "type": "string",
+            "pattern": "^\\+628[0-9]{8,11}$",
+            "title": "Customer Whatsapp",
+            "description": "Nomor WhatsApp pemesan dalam format +628…"
+          },
           "deadline": {
             "type": "string",
             "pattern": "^\\d{8}$",
@@ -429,6 +456,7 @@
           "source",
           "status",
           "customer_name",
+          "customer_whatsapp",
           "deadline",
           "pickup_time",
           "items",

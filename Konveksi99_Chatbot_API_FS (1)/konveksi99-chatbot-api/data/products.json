@@ -1,0 +1,74 @@
+{
+  "_catatan": "Data diambil dari company profile dan size chart UMKM. Produk dengan sizes_confirmed=false belum punya size chart dari UMKM, jadi ukurannya sementara.",
+  "store": {
+    "minimum_deposit_percent": 60,
+    "price_note": "Harga ditentukan admin setelah konsultasi. Bahan, jumlah, dan desain ikut menentukan penawaran.",
+    "design_note": "Admin menyiapkan nota dan order report yang memuat gambar, data ukuran, dan kain. Produksi dimulai setelah pelanggan menyetujui desain (ACC).",
+    "shipping_note": "Pesanan bisa diambil atau dikirim setelah pelunasan.",
+    "lead_time_note": null,
+    "minimum_order_note": null,
+    "sales_summary": {}
+  },
+  "products": [
+    {"code": "KAOS", "name": "Kaos", "aliases": ["kaos", "t-shirt", "tshirt", "t shirt", "oblong"],
+     "size_mode": "chart", "size_chart": "KAOS", "allowed_sizes": ["S","M","L","XL","XXL","XXXL"], "sizes_confirmed": true,
+     "materials": [
+       {"code": "COTTON_COMBED", "name": "Cotton Combed", "aliases": ["cotton combed", "combed"]},
+       {"code": "COTTON_BAMBOO", "name": "Cotton Bamboo", "aliases": ["cotton bamboo", "bamboo"]},
+       {"code": "COTTON_MODAL", "name": "Cotton Modal", "aliases": ["cotton modal", "modal"]}]},
+    {"code": "JAKET", "name": "Jaket", "aliases": ["jaket", "jacket", "hoodie", "bomber"],
+     "size_mode": "chart", "size_chart": null, "allowed_sizes": ["S","M","L","XL","XXL","XXXL"], "sizes_confirmed": false,
+     "materials": [
+       {"code": "BABY_CANVAS", "name": "Baby Canvas", "aliases": ["baby canvas", "canvas"]},
+       {"code": "PARASUT_TASLAN", "name": "Parasut Taslan", "aliases": ["parasut taslan", "parasut", "taslan"]},
+       {"code": "FLEECE_COTTON", "name": "Fleece Cotton", "aliases": ["fleece cotton", "fleece"]}]},
+    {"code": "JERSEY", "name": "Jersey", "aliases": ["jersey", "jersi"],
+     "size_mode": "chart", "size_chart": "JERSEY", "allowed_sizes": ["XS","S","M","L","XL","XXL","XXXL"], "sizes_confirmed": true,
+     "materials": [
+       {"code": "UV_MILANO", "name": "UV Milano", "aliases": ["uv milano", "milano"]},
+       {"code": "DRYFIT_BENZEMA", "name": "Dryfit Benzema", "aliases": ["dryfit benzema", "benzema"]},
+       {"code": "DRYFIT_PIQUE", "name": "Dryfit Pique", "aliases": ["dryfit pique", "pique"]},
+       {"code": "DRYFIT_EMBOS_PRO", "name": "Dryfit Embos Pro", "aliases": ["dryfit embos pro", "embos pro", "embos"]},
+       {"code": "DRYFIT_DROP_NEEDLE", "name": "Dryfit Drop Needle", "aliases": ["dryfit drop needle", "drop needle"]}]},
+    {"code": "PDH", "name": "PDH/PDL/Vest", "aliases": ["pdh", "pdl", "vest", "rompi"],
+     "size_mode": "chart", "size_chart": "KEMEJA_PDH", "allowed_sizes": ["S","M","L","XL","XXL","XXXL","XXXXL"], "sizes_confirmed": true,
+     "materials": [
+       {"code": "NAGATA", "name": "Nagata Japan", "aliases": ["nagata japan", "nagata"]},
+       {"code": "JAPAN_SUMTEX", "name": "Japan Sumtex", "aliases": ["japan sumtex", "sumtex"]},
+       {"code": "TEXMODA", "name": "Texmoda", "aliases": ["texmoda"]},
+       {"code": "TAIPAN_TROPIKAL", "name": "Taipan Tropikal", "aliases": ["taipan tropikal", "tropikal"]}]},
+    {"code": "SERAGAM", "name": "Seragam", "aliases": ["seragam", "kemeja", "baju kerja"],
+     "size_mode": "chart", "size_chart": "KEMEJA_PDH", "allowed_sizes": ["S","M","L","XL","XXL","XXXL","XXXXL"], "sizes_confirmed": false,
+     "materials": [
+       {"code": "OXFORD", "name": "Oxford", "aliases": ["oxford"]},
+       {"code": "DRILL", "name": "Drill", "aliases": ["drill"]},
+       {"code": "TROPICAL", "name": "Tropical", "aliases": ["tropical"]}]},
+    {"code": "ALMAMATER", "name": "Almamater", "aliases": ["almamater", "jas almamater", "blazer"],
+     "size_mode": "chart", "size_chart": null, "allowed_sizes": ["S","M","L","XL","XXL","XXXL"], "sizes_confirmed": false,
+     "materials": [
+       {"code": "CLASSMODA", "name": "Classmoda", "aliases": ["classmoda"]},
+       {"code": "MAXISTYLE", "name": "Maxistyle", "aliases": ["maxistyle"]},
+       {"code": "PORTOFINO", "name": "Portofino", "aliases": ["portofino"]},
+       {"code": "DRILL", "name": "Drill", "aliases": ["drill"]}]},
+    {"code": "CATTLEPACK", "name": "Cattlepack", "aliases": ["cattlepack", "wearpack", "coverall"],
+     "size_mode": "chart", "size_chart": null, "allowed_sizes": ["S","M","L","XL","XXL","XXXL"], "sizes_confirmed": false,
+     "materials": [
+       {"code": "RIPSTOP", "name": "Ripstop", "aliases": ["ripstop"]},
+       {"code": "NOMAX", "name": "Nomax", "aliases": ["nomax"]},
+       {"code": "TAIPAN_DRILL", "name": "Taipan Drill", "aliases": ["taipan drill"]}]},
+    {"code": "LANYARD", "name": "Lanyard", "aliases": ["lanyard", "tali id"],
+     "size_mode": "none", "size_chart": null, "allowed_sizes": [], "sizes_confirmed": true, "materials": []},
+    {"code": "ID_CARD", "name": "ID Card", "aliases": ["id card", "idcard", "id-card", "kartu id"],
+     "size_mode": "custom", "size_chart": null, "allowed_sizes": [], "sizes_confirmed": true, "materials": []}
+  ],
+  "size_charts": {
+    "KAOS": {"kolom": ["lebar", "panjang"], "satuan": "cm",
+             "baris": {"S": [48,68], "M": [50,70], "L": [52,73], "XL": [54,76], "XXL": [56,78], "XXXL": [58,80]}},
+    "KEMEJA_PDH": {"kolom": ["lebar", "panjang"], "satuan": "cm",
+             "baris": {"S": [50,66], "M": [52,68], "L": [54,70], "XL": [56,72], "XXL": [58,74], "XXXL": [60,76], "XXXXL": [62,77]}},
+    "JERSEY": {"kolom": ["lebar", "panjang"], "satuan": "cm",
+             "baris": {"XS": [46,65], "S": [48,65], "M": [50,69], "L": [52,72], "XL": [55,74], "XXL": [59,78], "XXXL": [62,78]}}
+  },
+  "size_aliases": {"2XL": "XXL", "3XL": "XXXL", "4XL": "XXXXL"},
+  "id_card_default": {"width_cm": 8.6, "height_cm": 5.4}
+}

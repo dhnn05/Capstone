@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from typing import Dict, List, Optional, Tuple
 
 import knowledge as kb
-from dialogue import DATE_KEYS, KEYS, TIME_KEYS
+from dialogue import DATE_KEYS, KEYS, TIME_KEYS, WHATSAPP_KEYS
 from nlp import preprocess
 
 MONTHS = {
@@ -45,6 +45,7 @@ COUNT_FIRST = re.compile(
 MONTH_ALT = "|".join(sorted(MONTHS, key=len, reverse=True))
 FIELD_END = rf"(?=\s+\b(?:{KEYS})\s*[:=]|[\n;]|$)"
 ALL_FIELDS = re.compile(rf"\b(?:{KEYS})\s*[:=]\s*(.+?){FIELD_END}", re.I)
+WHATSAPP_PATTERN = r"^\+628[0-9]{8,11}$"
 WEEKDAYS = ("senin", "selasa", "rabu", "kamis", "jumat", "sabtu", "minggu")
 UNFORMATTED_NAME = re.compile(
     r"\b(?:nama(?:nya)?\s+(?:saya|aku|kami|pemesan)(?:\s+adalah)?(?:\s*[:=]\s*|\s+)|atas nama\s+|a\.n\.?(?:\s+|:\s*))"
@@ -58,6 +59,15 @@ def field(text: str, *names: str) -> Optional[str]:
     pat = rf"\b(?:{'|'.join(names)})\s*[:=]\s*(.+?){FIELD_END}"
     m = re.search(pat, text, re.I)
     return m.group(1).strip() if m else None
+
+
+def parse_whatsapp(value: str) -> Optional[str]:
+    number = re.sub(r"[\s-]+", "", value.strip())
+    if number.startswith("08"):
+        number = "+62" + number[1:]
+    elif number.startswith("628"):
+        number = "+" + number
+    return number if re.fullmatch(WHATSAPP_PATTERN, number) else None
 
 
 def _mk(y: int, m: int, d: int) -> Optional[date]:
@@ -259,6 +269,16 @@ def parse_message(text: str, current_product: Optional[str] = None, asking: Opti
         return {"customer_name": text.strip()}, []
     found: dict = {}
     warnings: List[str] = []
+    whatsapp = field(text, WHATSAPP_KEYS)
+    if whatsapp is None and asking == "customer_whatsapp" and re.fullmatch(r"[+0-9][0-9+\s-]*", text.strip()):
+        whatsapp = text
+        text = ""
+    if whatsapp is not None:
+        number = parse_whatsapp(whatsapp)
+        if number:
+            found["customer_whatsapp"] = number
+        else:
+            warnings.append("Nomor WhatsApp belum dicatat. Masukkan nomor HP Indonesia yang diawali 08 atau +628.")
     free_text = UNFORMATTED_NAME.sub(" ", ALL_FIELDS.sub(" ", text))
 
     # produk

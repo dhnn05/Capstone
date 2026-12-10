@@ -33,7 +33,7 @@ CANCEL = {"batal", "cancel", "reset", "ulang", "batalkan pesanan", "batal pesan"
 YES = {"setuju", "ya", "iya", "ok", "oke", "sesuai", "benar", "lanjut", "siap", "yes", "y", "betul"}
 CHANGE = {"ubah", "edit", "ganti", "revisi", "koreksi", "salah", "tidak", "belum sesuai", "tidak sesuai"}
 ACTIVE_STATES = {"mengumpulkan_data", "menunggu_persetujuan"}
-ORDER_FIELDS = ("customer_name", "deadline", "pickup_time")
+ORDER_FIELDS = ("customer_name", "customer_whatsapp", "deadline", "pickup_time")
 ADD_PRODUCT = re.compile(r"^(?:(?:kak|tolong|saya|mau|ingin)\s+)*tambah(?:kan)?\s+produk(?:\s|$)")
 SELECT_PRODUCT = re.compile(r"^(ubah|edit|pilih|hapus)\s+produk\s+(\d+)$")
 PRODUCT_LEAD = rf"(?:(?:pesan|tambah(?:kan)?)\s+|produk\s*[:=]\s*)?(?:(?:{COUNT_TOKEN})\s+(?:(?:{UNIT_TOKEN})\s+)?)?(?:{kb.all_alias_pattern()})"
@@ -107,7 +107,7 @@ def missing_item_fields(d: dict) -> List[str]:
 
 def missing_fields(s: dict) -> List[str]:
     return missing_item_fields(active_item(s)) + [
-        field for field in ("deadline", "customer_name") if not s["draft"].get(field)
+        field for field in ("deadline", "customer_name", "customer_whatsapp") if not s["draft"].get(field)
     ]
 
 
@@ -192,6 +192,8 @@ def prompt_for(field: str, d: dict) -> str:
     if field == "deadline":
         example = format_date((date.today() + timedelta(days=14)).strftime("%Y%m%d"))
         return f"Kapan pesanan dibutuhkan untuk pengambilan (tenggat)? Contoh: {example} pukul 15:00 WIB. Jam boleh menyusul."
+    if field == "customer_whatsapp":
+        return "Berapa nomor WhatsApp yang bisa dihubungi untuk pesanan ini? Masukkan nomor yang diawali 08 atau +628."
     return "Atas nama siapa pesanan ini? (nama pemesan, instansi, atau panitia)"
 
 
@@ -652,7 +654,7 @@ def handle_message(session_id: str, text: str, order_saver) -> dict:
         reply = "Bagian mana yang ingin diubah? Contoh ‘jumlah: 60’ atau ‘ganti ke jersey’."
         if len(s["draft"]["items"]) > 1:
             reply = ("Ketik ‘ubah produk 2’ untuk memilih produk yang akan dikoreksi, "
-                     "atau ‘hapus produk 2’ untuk mengeluarkannya. Nama dan jadwal pengambilan berlaku untuk semua produk.")
+                     "atau ‘hapus produk 2’ untuk mengeluarkannya. Untuk mengoreksi kontak, ketik ‘nomor WA:’ diikuti nomor baru.")
         return payload(s, reply, "buat_pesanan")
 
     if active and size_add_denial(text) and not question_topic(text)[0] and len(message_clauses(text)) == 1:

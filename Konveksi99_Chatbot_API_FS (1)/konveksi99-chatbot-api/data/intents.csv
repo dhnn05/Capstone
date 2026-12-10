@@ -1,0 +1,353 @@
+text,intent
+mau pesan kaos 50 pcs,buat_pesanan
+bisa bikin seragam panitia ga,buat_pesanan
+saya mau order jaket buat angkatan,buat_pesanan
+pesan dong kak,buat_pesanan
+mau bikin pdh untuk acara kampus,buat_pesanan
+order lanyard 100 pcs,buat_pesanan
+mau buat id card panitia,buat_pesanan
+boleh pesan jersey tim futsal,buat_pesanan
+mau pesan baju,buat_pesanan
+bikin kaos komunitas bisa,buat_pesanan
+saya ingin memesan almamater,buat_pesanan
+mau order kemeja seragam kantor,buat_pesanan
+pesen kaos 100 pcs ya kak,buat_pesanan
+mau bikin hoodie,buat_pesanan
+mau mulai pesan,buat_pesanan
+aku mau order,buat_pesanan
+bisa dibuatkan jaket bomber,buat_pesanan
+pesan jersey 30 pcs,buat_pesanan
+mau pesan wearpack,buat_pesanan
+order kaos angkatan 2026,buat_pesanan
+mau bikin seragam,buat_pesanan
+tolong buatkan pesanan kaos,buat_pesanan
+mau buat pesanan baru,buat_pesanan
+pesan pdh 40 pcs,buat_pesanan
+bahan kaos apa saja,tanya_bahan
+ada bahan apa untuk jaket,tanya_bahan
+kaosnya pakai bahan apa kak,tanya_bahan
+pilihan bahan pdh apa saja,tanya_bahan
+bahan jersey apa aja,tanya_bahan
+cotton combed itu apa,tanya_bahan
+beda bahan combed sama bamboo apa,tanya_bahan
+bahan seragam yang tersedia apa,tanya_bahan
+kainnya apa aja kak,tanya_bahan
+ada bahan apa saja,tanya_bahan
+bahan almamater apa,tanya_bahan
+jenis bahan jaket apa saja,tanya_bahan
+apa itu dryfit,tanya_bahan
+bahan yang bagus buat kaos apa,tanya_bahan
+bahan cattlepack apa aja,tanya_bahan
+pakai kain apa untuk pdh,tanya_bahan
+bahan nya apa aja kak,tanya_bahan
+ada pilihan bahan apa,tanya_bahan
+bahan vest apa saja,tanya_bahan
+pilihan kain jersey,tanya_bahan
+ukuran kaos apa saja,tanya_ukuran
+size chart kaos,tanya_ukuran
+ada size xxl ga,tanya_ukuran
+ukuran pdh sampai berapa,tanya_ukuran
+tabel ukuran jersey,tanya_ukuran
+ukuran id card berapa,tanya_ukuran
+ukuran lanyard berapa,tanya_ukuran
+size nya sampai apa,tanya_ukuran
+ukuran kemeja apa saja,tanya_ukuran
+ada ukuran besar ga,tanya_ukuran
+ukuran s sampai xxxl ada,tanya_ukuran
+size chart jersey dong,tanya_ukuran
+ukuran jaket apa aja,tanya_ukuran
+bisa ukuran custom ga,tanya_ukuran
+panjang dan lebar kaos m berapa,tanya_ukuran
+ukuran xl kaos berapa cm,tanya_ukuran
+ada size anak ga,tanya_ukuran
+tolong kirim size chart,tanya_ukuran
+ukuran seragam,tanya_ukuran
+sizenya apa aja kak,tanya_ukuran
+cara pesan gimana,tanya_cara_order
+alur order gimana kak,tanya_cara_order
+gimana cara order,tanya_cara_order
+prosesnya seperti apa,tanya_cara_order
+langkah pemesanan,tanya_cara_order
+bagaimana cara memesan,tanya_cara_order
+order nya gimana,tanya_cara_order
+tahapan pemesanan apa saja,tanya_cara_order
+mau pesan caranya gimana,tanya_cara_order
+proses pesan dari awal sampai selesai,tanya_cara_order
+alur pemesanan,tanya_cara_order
+jelaskan cara ordernya,tanya_cara_order
+gimana prosesnya kak,tanya_cara_order
+bagaimana alur pesanan,tanya_cara_order
+cara order konveksi,tanya_cara_order
+step pesan apa aja,tanya_cara_order
+prosedur order,tanya_cara_order
+kalau mau pesan harus gimana,tanya_cara_order
+caranya pesan gimana ya,tanya_cara_order
+proses produksinya gimana,tanya_cara_order
+dp nya berapa,tanya_dp
+minimal dp berapa persen,tanya_dp
+bayar dp berapa,tanya_dp
+harus bayar di muka berapa,tanya_dp
+uang muka berapa,tanya_dp
+dp 60 persen ya,tanya_dp
+sistem pembayarannya gimana,tanya_dp
+kapan pelunasan,tanya_dp
+bisa dp lebih kecil ga,tanya_dp
+pembayaran bagaimana,tanya_dp
+berapa persen dp,tanya_dp
+bayarnya kapan,tanya_dp
+pelunasan setelah barang jadi ya,tanya_dp
+wajib dp ga,tanya_dp
+aturan dp nya apa,tanya_dp
+kalau dp berapa minimal,tanya_dp
+metode pembayaran,tanya_dp
+tanda jadi berapa,tanya_dp
+bayar di awal berapa,tanya_dp
+pelunasan kapan,tanya_dp
+harga kaos berapa,tanya_harga
+brp harga pdh,tanya_harga
+harga jaket 50 pcs berapa,tanya_harga
+estimasi harga,tanya_harga
+kisaran harga jersey,tanya_harga
+biaya bikin seragam berapa,tanya_harga
+harga satuan kaos,tanya_harga
+berapa harga lanyard,tanya_harga
+harga almamater berapa,tanya_harga
+kaos combed harganya berapa,tanya_harga
+minta daftar harga,tanya_harga
+pricelist dong,tanya_harga
+harga grosir kaos,tanya_harga
+harga id card per pcs,tanya_harga
+bisa nego harga ga,tanya_harga
+berapa biaya pesan 100 kaos,tanya_harga
+total harganya berapa,tanya_harga
+harga hoodie,tanya_harga
+harga cattlepack,tanya_harga
+harga murah ada ga,tanya_harga
+halo,lainnya
+hai kak,lainnya
+selamat pagi,lainnya
+terima kasih,lainnya
+oke kak,lainnya
+siap,lainnya
+makasih ya,lainnya
+assalamualaikum,lainnya
+p,lainnya
+test,lainnya
+kamu siapa,lainnya
+apa kabar,lainnya
+cuaca hari ini gimana,lainnya
+bisa bahasa inggris,lainnya
+hai,lainnya
+selamat siang,lainnya
+oke,lainnya
+iya,lainnya
+sip,lainnya
+mantap,lainnya
+bot ini apa,lainnya
+kamu bisa apa,lainnya
+ok makasih,lainnya
+waalaikumsalam,lainnya
+selamat malam,lainnya
+lagi apa,lainnya
+siapa presiden indonesia,lainnya
+rekomendasi film dong,lainnya
+good morning,lainnya
+tes,lainnya
+kaos paling laris apa ya kak,tanya_terlaris
+ada kaos apa aja yang paling direkomendasikan,tanya_rekomendasi
+bahan apa yang paling bagus,tanya_rekomendasi
+rekomendasi bahan kaos dong,tanya_rekomendasi
+mana yang paling bagus kak,tanya_rekomendasi
+produk terlaris apa,tanya_terlaris
+bahan yang adem apa,tanya_rekomendasi
+kaos untuk panitia bagusnya bahan apa,tanya_rekomendasi
+minta rekomendasi bahan,tanya_rekomendasi
+bagusnya pakai bahan apa kak,tanya_rekomendasi
+yang paling sering dipesan apa,tanya_terlaris
+saran bahan untuk seragam dong,tanya_rekomendasi
+jaket yang cocok buat hujan apa,tanya_rekomendasi
+bahan yang awet apa,tanya_rekomendasi
+bahan paling nyaman apa,tanya_rekomendasi
+enakan combed atau bamboo,tanya_rekomendasi
+mana lebih bagus combed atau modal,tanya_rekomendasi
+rekomendasi produk buat angkatan,tanya_rekomendasi
+kaos apa yang paling diminati,tanya_rekomendasi
+saranin dong bahan yang bagus,tanya_rekomendasi
+bahan mana yang paling direkomendasikan,tanya_rekomendasi
+pdh yang paling laris apa,tanya_terlaris
+selain kaos ada jual apa,tanya_produk
+produk apa saja yang ada,tanya_produk
+jual apa aja kak,tanya_produk
+bisa bikin apa saja,tanya_produk
+ada produk apa aja,tanya_produk
+katalog produknya apa saja,tanya_produk
+apa saja yang bisa dipesan,tanya_produk
+layanan apa saja,tanya_produk
+kalian jual apa,tanya_produk
+produk yang tersedia apa,tanya_produk
+apa aja yang bisa dibuat,tanya_produk
+jenis produknya apa aja,tanya_produk
+list produk dong,tanya_produk
+selain jersey ada apa,tanya_produk
+kamu jual apa,tanya_produk
+apa saja barang yang dibuat,tanya_produk
+konveksi ini bikin apa aja,tanya_produk
+ada produk selain kaos,tanya_produk
+apa saja yang diproduksi,tanya_produk
+produknya apa saja kak,tanya_produk
+kaos ada bahan apa,tanya_bahan
+pilihan bahan untuk jaket,tanya_bahan
+bahan yang tersedia apa aja,tanya_bahan
+macam macam bahan kaos,tanya_bahan
+jenis kain pdh,tanya_bahan
+bahan jersey ada apa,tanya_bahan
+apa saja pilihan bahannya,tanya_bahan
+bahan seragam ada apa,tanya_bahan
+list bahan kaos dong,tanya_bahan
+kain apa saja yang ada,tanya_bahan
+enaknya bahan apa,tanya_rekomendasi
+yang bagus bahan apa untuk kaos,tanya_rekomendasi
+yang terbaik bahan apa,tanya_rekomendasi
+bahan terbaik apa,tanya_rekomendasi
+mana yang lebih bagus,tanya_rekomendasi
+bahan yang direkomendasikan apa,tanya_rekomendasi
+paling direkomendasikan apa,tanya_rekomendasi
+kasih saran bahan dong,tanya_rekomendasi
+menurut kamu bahan apa yang bagus,tanya_rekomendasi
+pilih bahan apa ya kak enaknya,tanya_rekomendasi
+tolong bikinin saya jaket buat panitia,buat_pesanan
+aku order satu kaos ukuran S,buat_pesanan
+mau bikin lanyard buat acara kampus,buat_pesanan
+buatkan draf pesanan 20 lembar id card,buat_pesanan
+saya ingin buat jersey untuk tim basket,buat_pesanan
+pesenin kaos buat acara keluarga dong,buat_pesanan
+kak aku jadi order pdh nya,buat_pesanan
+jadi bikin 15 seragam ya,buat_pesanan
+bahannya apa aja,tanya_bahan
+jersey ada pilihan kain apa,tanya_bahan
+kalau jersey bahannya apa aja,tanya_bahan
+kain yang bisa dipakai buat wearpack apa saja,tanya_bahan
+jaket ada bahan taslan juga kah,tanya_bahan
+ada opsi kain lain selain fleece,tanya_bahan
+material almamater yang tersedia apa,tanya_bahan
+ukuran s lebarnya berapa,tanya_ukuran
+yang m panjangnya berapa cm,tanya_ukuran
+size chart jersey dong kak,tanya_ukuran
+berapa dimensi id card standar,tanya_ukuran
+ukuran lanyard panjangnya berapa,tanya_ukuran
+minta daftar ukuran yang bisa dipilih,tanya_ukuran
+fit size 3xl lebar dadanya brp,tanya_ukuran
+kalau ukuran XL ukurannya gimana,tanya_ukuran
+alur order dari konsultasi sampai jadi,tanya_cara_order
+langkah pemesanan kaos bagaimana ya,tanya_cara_order
+saya perlu kirim apa buat mulai pesan,tanya_cara_order
+prosedur bikin seragamnya gimana,tanya_cara_order
+cara bikin draf pesanan di sini,tanya_cara_order
+dp nya berapa kalau buat 20 pcs,tanya_dp
+kapan harus bayar sisanya,tanya_dp
+bayar di muka brp persen sih,tanya_dp
+pelunasan sebelum ambil barang ya,tanya_dp
+apakah bayar lunas setelah jadi,tanya_dp
+kalau 24 pcs harganya berapa,tanya_harga
+hrg kaos satuan mulai brp,tanya_harga
+misalnya order 5 hoodie totalnya mahal ga,tanya_harga
+boleh minta estimasi biaya untuk 12 pdh,tanya_harga
+kalau 40 helai pakai modal berapa biayanya,tanya_harga
+butuh penawaran untuk 50 jaket,tanya_harga
+kaos combed buat 2 lusin budget berapaan ya,tanya_harga
+tarif cetak id card satu buah,tanya_harga
+yang dijual cuma kaos atau ada yang lain,tanya_produk
+di sini bisa buat produk apa saja,tanya_produk
+produk selain jaket pilihannya apa,tanya_produk
+minta lihat katalog konveksi,tanya_produk
+katalog produk buat organisasi ada apa aja,tanya_produk
+kalau bukan baju ada produk apa,tanya_produk
+cotton bamboo cocok buat acara outdoor nggak,tanya_rekomendasi
+bedanya combed sama modal apa,tanya_rekomendasi
+rekomendasi bahan untuk olahraga sore,tanya_rekomendasi
+kalau buat dipakai panas panasan cocok yang mana,tanya_rekomendasi
+bagusan kain taslan atau baby canvas buat jaket harian,tanya_rekomendasi
+minta saran kain sesuai anggaran,tanya_rekomendasi
+bahan yang disarankan buat kaos panitia outdoor,tanya_rekomendasi
+cotton modal cocok untuk pemakaian harian,tanya_rekomendasi
+pilihan yang paling sering dibeli pelanggan,tanya_terlaris
+bestseller produk konveksi apa,tanya_terlaris
+apa best seller untuk kaos,tanya_terlaris
+kain terlaris di antara opsi jersey,tanya_terlaris
+kaos mana yang paling laku buat angkatan,tanya_terlaris
+produk paling banyak dipesan akhir akhir ini,tanya_terlaris
+apa yang umumnya paling laku di toko ini,tanya_terlaris
+item yang paling laris bulan ini,tanya_terlaris
+data bahan kaos yang paling banyak dipesan,tanya_terlaris
+yang sering habis karena laris yang mana,tanya_terlaris
+pesanan jersey terbanyak pakai bahan apa,tanya_terlaris
+mana produk yang paling sering diorder pelanggan,tanya_terlaris
+penjualan paling tinggi produk apa,tanya_terlaris
+ada daftar kaos terlaris nggak,tanya_terlaris
+top penjualan bahan jaket apa,tanya_terlaris
+produk mana yang paling diminati dari data penjualan,tanya_terlaris
+ada moq buat kaos nggak,tanya_minimum
+minimal order lanyard berapa pcs,tanya_minimum
+satu lembar bisa dipesan apa harus banyak,tanya_minimum
+boleh bikin satuan aja atau wajib lusinan,tanya_minimum
+berapa minimum pemesanan jersey,tanya_minimum
+order paling sedikit berapa potong,tanya_minimum
+bisa beli kaos satuan ga,tanya_minimum
+jumlah minimal buat seragam kantor berapa,tanya_minimum
+kalau pesan dua pcs masuk minimum order ga,tanya_minimum
+minimal bikin jaket berapa,tanya_minimum
+pemesanan wajib berapa biji,tanya_minimum
+wajib order dengan jumlah minimum berapa,tanya_minimum
+berapa pcs batas paling kecil,tanya_minimum
+beli eceran dilayani tidak,tanya_minimum
+biasanya berapa lama pengerjaan kaos,tanya_pengerjaan
+pengerjaannya berapa hari kak,tanya_pengerjaan
+lead time untuk seragam kantor,tanya_pengerjaan
+butuh berapa hari sampai siap diambil,tanya_pengerjaan
+kalau cetak 30 bisa jadi kapan,tanya_pengerjaan
+kapan produksi bisa selesai,tanya_pengerjaan
+durasi produksi dari desain disetujui,tanya_pengerjaan
+estimasi waktu pengerjaan jersey berapa hari,tanya_pengerjaan
+ada estimasi kapan barang ready,tanya_pengerjaan
+proses jahit jaket biasanya berapa minggu,tanya_pengerjaan
+lama produksinya berapa,tanya_pengerjaan
+butuh selesai sebelum acara bisa dikejar nggak,tanya_pengerjaan
+untuk 50 wearpack butuh waktu berapa,tanya_pengerjaan
+berapa lama sampai draf menjadi barang jadi,tanya_pengerjaan
+apa perlu desain sendiri,tanya_desain
+kalau saya punya logo bisa dipakai,tanya_desain
+format file logo yang diterima apa,tanya_desain
+bisa bantu buat mockup,tanya_desain
+kapan saya acc desain,tanya_desain
+saya perlu cek desain sebelum produksi tidak,tanya_desain
+mau kirim desain sendiri filenya format apa,tanya_desain
+admin bisa bantu siapkan desain kaos nggak,tanya_desain
+gambar untuk desain pakai file apa,tanya_desain
+bisa lihat contoh desain sebelum dibuat,tanya_desain
+apakah desainnya perlu disetujui dulu,tanya_desain
+pilihan revisi mockup bagaimana kak,tanya_desain
+cara menyerahkan file design saya,tanya_desain
+siapa yang membuat order report dan gambar,tanya_desain
+ongkir ke surabaya berapa,tanya_pengiriman
+kalau sudah jadi bisa dikirim ga,tanya_pengiriman
+pakai ekspedisi apa biasanya,tanya_pengiriman
+bisa ambil sendiri atau wajib dikirim,tanya_pengiriman
+setelah pelunasan barang diantar ya,tanya_pengiriman
+pengiriman keluar pulau tersedia,tanya_pengiriman
+apakah bisa dikirim ke alamat kampus,tanya_pengiriman
+metode kirim barang apa saja,tanya_pengiriman
+pesanan selesai ambilnya gimana,tanya_pengiriman
+berapa biaya pengiriman ke malang,tanya_pengiriman
+boleh diambil langsung di konveksi,tanya_pengiriman
+ada opsi kirim lewat kurir,tanya_pengiriman
+syarat pengambilan barang setelah selesai,tanya_pengiriman
+ongkir dibayar kapan kak,tanya_pengiriman
+belum jadi pesan ya,lainnya
+saya cuma lihat lihat dulu,lainnya
+mau diskusi dulu dengan tim,lainnya
+jangan catat apa apa sekarang,lainnya
+belum mau ganti produk,lainnya
+oke nanti balik lagi,lainnya
+makasih udah bantu jelasin,lainnya
+saya tanya ke panitia dulu ya,lainnya
+aku lupa nama acaranya,lainnya
